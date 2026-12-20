@@ -1,0 +1,44 @@
+# Dragon Control Center
+
+Surveillance du PC (températures, charges, ventilateurs, disques, réseau) avec icône dans la barre des tâches et notifications Windows.
+
+- `DragonControlCenter.exe` (dans les « Releases ») : l'application, autonome (aucune installation requise).
+- `app/` : le code source (C# .NET 8, LibreHardwareMonitor, WebView2).
+- `maquette.html` : la maquette d'origine (données simulées).
+
+## Utilisation
+- Fermer la fenêtre la masque : l'appli continue de surveiller dans la barre des tâches.
+- Clic gauche sur l'icône : ouvrir. Clic droit : alertes, démarrage avec Windows, quitter.
+- L'icône change de couleur selon l'état : orange = normal, jaune = attention, rouge = critique.
+- **Mini-fenêtre de jeu** : `Ctrl+Maj+D` (modifiable dans Paramètres) affiche/masque un petit panneau toujours au premier plan, qui ne prend pas le focus et laisse passer les clics.
+- Réglages et historique : `%APPDATA%\DragonControlCenter\`.
+
+## Capteurs complets
+Températures CPU / carte mère / disques : lancer en **administrateur** et installer le pilote PawnIO :
+
+```powershell
+winget install namazso.PawnIO
+```
+
+L'appli se lance **toujours en administrateur** :
+- au démarrage de Windows et au double-clic, via la tâche planifiée « Dragon Control Center » (aucune fenêtre UAC) ;
+- si la tâche n'existe pas encore, Windows demande une confirmation (UAC). Activer ensuite « Lancer avec Windows » dans Paramètres crée la tâche.
+- `DragonControlCenter.exe --standard` force le mode standard (sans droits admin).
+
+## Installation
+Télécharger `DragonControlCenter.exe` dans les « Releases » du projet, le mettre dans un dossier à lui et le lancer. Ensuite, le logiciel se met à jour tout seul (bouton « Mettre à jour »).
+
+## Publier une nouvelle version
+1. Augmenter `<Version>` dans `app/DragonControlCenter.csproj` (par exemple 1.1.0 → 1.2.0).
+2. Décrire les changements dans `NOUVEAUTES.md`.
+3. Dans GitHub Desktop : **Commit**, puis **Push origin**.
+
+GitHub fabrique l'exe et publie la version en quelques minutes (onglet « Actions »). Sans changement de numéro, rien n'est publié.
+
+## Bibliothèques utilisées
+LibreHardwareMonitorLib (MPL 2.0), Microsoft.Diagnostics.Tracing.TraceEvent (MIT), Microsoft WebView2.
+## Recompiler
+```powershell
+cd app
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o ..\publish
+```

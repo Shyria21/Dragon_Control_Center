@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragon Control Center — Maquette</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12161e; --panel2:#171c26; --line:#232a37;
+    --txt:#e6e9ef; --mut:#8a93a6; --dim:#5b6476;
+    --acc:#ff5a36; --acc2:#ff9a3c;
+    --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#4cc3ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font:14px/1.4 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* Layout */
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px}
+  .brand svg{width:30px;height:30px}
+  .brand b{font-size:15px;letter-spacing:.5px}
+  .brand small{display:block;color:var(--mut);font-size:11px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--mut);text-decoration:none;cursor:pointer}
+  .nav a:hover{background:var(--panel2);color:var(--txt)}
+  .nav a.on{background:linear-gradient(90deg,rgba(255,90,54,.18),transparent);color:var(--txt);box-shadow:inset 2px 0 var(--acc)}
+  .nav i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+  .nav a.on i{background:var(--acc)}
+  .side-foot{margin-top:auto;padding:12px 10px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+  .side-foot .row{display:flex;justify-content:space-between;margin-top:4px}
+
+  main{padding:22px 26px;display:flex;flex-direction:column;gap:18px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header h1{font-size:20px;font-weight:600}
+  header p{color:var(--mut);font-size:12px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px}
+  .pill b{color:var(--txt);font-weight:600}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .profile{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .profile button{background:none;border:0;color:var(--mut);padding:6px 12px;border-radius:7px;cursor:pointer;font:inherit;font-size:12px}
+  .profile button.on{background:var(--acc);color:#fff}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .card h2 span{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:400}
+  .model{font-size:15px;font-weight:600;margin-top:-6px}
+  .c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c3{grid-column:span 3}.c12{grid-column:span 12}
+  @media(max-width:1300px){.c4{grid-column:span 6}.c3{grid-column:span 6}.c8{grid-column:span 12}}
+  @media(max-width:860px){.app{grid-template-columns:1fr}aside{display:none}.c4,.c6,.c3,.c8{grid-column:span 12}}
+
+  /* Gauges */
+  .gauges{display:flex;justify-content:space-around;gap:10px}
+  .gauge{position:relative;width:120px;height:120px}
+  .gauge svg{width:100%;height:100%;transform:rotate(135deg)}
+  .gauge .track{stroke:var(--line)}
+  .gauge .val{transition:stroke-dashoffset .6s ease,stroke .6s}
+  .gauge .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .lbl b{font-size:24px;font-weight:600}
+  .gauge .lbl small{color:var(--mut);font-size:11px}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:var(--panel2);border-radius:9px;padding:8px 10px}
+  .stat small{color:var(--mut);font-size:11px;display:block}
+  .stat b{font-size:15px;font-weight:600}
+  .stat b em{font-style:normal;color:var(--mut);font-size:11px;font-weight:400;margin-left:2px}
+
+  /* Bars */
+  .cores{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+  .core{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .core .b{width:100%;height:46px;background:var(--panel2);border-radius:4px;position:relative;overflow:hidden}
+  .core .b div{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,var(--acc),var(--acc2));transition:height .6s}
+  .core small{color:var(--dim);font-size:10px}
+
+  .bar{display:flex;flex-direction:column;gap:5px}
+  .bar .top{display:flex;justify-content:space-between;font-size:12px}
+  .bar .top span{color:var(--mut)}
+  .bar .t{height:7px;background:var(--panel2);border-radius:99px;overflow:hidden}
+  .bar .t div{height:100%;border-radius:99px;transition:width .6s,background .6s}
+
+  /* Tables */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{color:var(--dim);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.8px;text-align:left;padding:0 0 8px}
+  td{padding:8px 0;border-top:1px solid var(--line)}
+  td.r,th.r{text-align:right}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(61,220,151,.12);color:var(--ok)}
+  .tag.w{background:rgba(255,193,69,.12);color:var(--warn)}
+  .tag.h{background:rgba(255,77,94,.12);color:var(--hot)}
+
+  .fan{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  canvas{width:100%;height:170px;display:block}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+  .alerts{display:flex;flex-direction:column;gap:8px}
+  .alert{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:9px;padding:9px 11px;font-size:12.5px}
+  .alert b{display:block;font-size:13px}
+  .alert span{color:var(--mut)}
+  .alert .ic{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none}
+  .note{color:var(--dim);font-size:11px;text-align:center;padding:4px 0 10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <svg viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff3d2e"/></linearGradient></defs><path fill="url(#g)" d="M16 2 4 8v8c0 7 5 12 12 14 7-2 12-7 12-14V8L16 2Zm0 6 6 3-2 6 3 2-7 6-7-6 3-2-2-6 6-3Z"/></svg>
+      <div><b>DRAGON</b><small>Control Center</small></div>
+    </div>
+    <nav class="nav">
+      <a class="on"><i></i>Vue d'ensemble</a>
+      <a><i></i>Processeur</a>
+      <a><i></i>Carte graphique</a>
+      <a><i></i>Mémoire</a>
+      <a><i></i>Stockage</a>
+      <a><i></i>Ventilation</a>
+      <a><i></i>Réseau</a>
+      <a><i></i>Historique</a>
+      <a><i></i>Paramètres</a>
+    </nav>
+    <div class="side-foot">
+      <div>Système</div>
+      <div class="row"><span>Uptime</span><b class="num" id="uptime">3 h 12 min</b></div>
+      <div class="row"><span>Windows</span><b>11 Home</b></div>
+      <div class="row"><span>Capteurs</span><b class="num">48</b></div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1>Vue d'ensemble</h1>
+        <p>Données simulées — mise à jour toutes les secondes</p>
+      </div>
+      <div class="pills">
+        <div class="pill"><span class="dot"></span>État <b>Normal</b></div>
+        <div class="pill">Consommation <b class="num" id="pwrTotal">—</b></div>
+        <div class="pill">Heure <b class="num" id="clock">—</b></div>
+      </div>
+      <div class="profile" id="profile">
+        <button>Silencieux</button><button class="on">Équilibré</button><button>Performance</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- CPU -->
+      <div class="card c4">
+        <h2>Processeur <span>CPU</span></h2>
+        <div class="model">AMD Ryzen 7 7800X3D</div>
+        <div class="gauges">
+          <div class="gauge" data-id="cpuTemp" data-max="95" data-unit="°C" data-sub="Température"></div>
+          <div class="gauge" data-id="cpuLoad" data-max="100" data-unit="%" data-sub="Charge"></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Fréquence</small><b class="num" id="cpuClk">—</b></div>
+          <div class="stat"><small>Puissance</small><b class="num" id="cpuPwr">—</b></div>
+          <div class="stat"><small>Tension</small><b class="num" id="cpuV">—</b></div>
+        </div>
+        <div class="cores" id="cores"></div>
+      </div>
+
+      <!-- GPU -->
+      <div class="card c4">
+        <h2>Carte graphique <span>GPU</span></h2>
+        <div class="model">NVIDIA GeForce RTX 4070 Super</div>
+        <div class="gauges">
+          <div class="gauge" data-id="gpuTemp" data-max="90" data-unit="°C" data-sub="Température"></div>
+          <div class="gauge" data-id="gpuLoad" data-max="100" data-unit="%" data-sub="Charge"></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Core</small><b class="num" id="gpuClk">—</b></div>
+          <div class="stat"><small>Puissance</small><b class="num" id="gpuPwr">—</b></div>
+          <div class="stat"><small>Hotspot</small><b class="num" id="gpuHot">—</b></div>
+        </div>
+        <div class="bar" id="vram"></div>
+        <div class="bar" id="gpuFan"></div>
+      </div>
+
+      <!-- RAM + carte mère -->
+      <div class="card c4">
+        <h2>Mémoire <span>RAM</span></h2>
+        <div class="model">32 Go DDR5 · 6000 MT/s · CL30</div>
+        <div class="bar" id="ram"></div>
+        <div class="stats">
+          <div class="stat"><small>Utilisée</small><b class="num" id="ramUsed">—</b></div>
+          <div class="stat"><small>Libre</small><b class="num" id="ramFree">—</b></div>
+          <div class="stat"><small>Temp. DIMM</small><b class="num" id="ramT">—</b></div>
+        </div>
+        <h2 style="margin-top:6px">Carte mère <span>B650</span></h2>
+        <table>
+          <tbody id="mobo"></tbody>
+        </table>
+      </div>
+
+      <!-- Historique -->
+      <div class="card c8">
+        <h2>Historique des températures <span>60 dernières secondes</span></h2>
+        <div class="legend">
+          <span><i style="background:var(--acc)"></i>CPU</span>
+          <span><i style="background:var(--cool)"></i>GPU</span>
+          <span><i style="background:var(--ok)"></i>SSD</span>
+          <span><i style="background:var(--warn)"></i>VRM</span>
+        </div>
+        <canvas id="chart"></canvas>
+      </div>
+
+      <!-- Alertes -->
+      <div class="card c4">
+        <h2>Alertes & seuils</h2>
+        <div class="alerts" id="alerts"></div>
+      </div>
+
+      <!-- Stockage -->
+      <div class="card c6">
+        <h2>Stockage</h2>
+        <table>
+          <thead><tr><th>Disque</th><th>Utilisation</th><th class="r">Temp.</th><th class="r">Lecture / Écriture</th><th class="r">Santé</th></tr></thead>
+          <tbody id="disks"></tbody>
+        </table>
+      </div>
+
+      <!-- Ventilateurs -->
+      <div class="card c3">
+        <h2>Ventilateurs</h2>
+        <table>
+          <tbody id="fans"></tbody>
+        </table>
+      </div>
+
+      <!-- Réseau -->
+      <div class="card c3">
+        <h2>Réseau <span>Ethernet 2.5 GbE</span></h2>
+        <div class="stats" style="grid-template-columns:1fr 1fr">
+          <div class="stat"><small>↓ Réception</small><b class="num" id="netDown">—</b></div>
+          <div class="stat"><small>↑ Envoi</small><b class="num" id="netUp">—</b></div>
+          <div class="stat"><small>Ping</small><b class="num" id="ping">—</b></div>
+          <div class="stat"><small>IP locale</small><b class="num">192.168.1.24</b></div>
+        </div>
+      </div>
+    </section>
+    <div class="note">Maquette — composants et valeurs fictifs, à remplacer par les vrais capteurs (LibreHardwareMonitor, nvidia-smi…)</div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const drift = (v,target,spread,min,max) => clamp(v + (target-v)*0.15 + rnd(-spread,spread), min, max);
+const heat = (t,warn,hot) => t>=hot ? 'var(--hot)' : t>=warn ? 'var(--warn)' : 'var(--ok)';
+
+// Profils : modifient la cible de charge/ventilation
+let profile = 1;
+const P = [{load:12,fan:.6},{load:35,fan:1},{load:70,fan:1.35}];
+document.querySelectorAll('#profile button').forEach((b,i)=>b.onclick=()=>{
+  document.querySelectorAll('#profile button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); profile=i;
+});
+
+// Jauges circulaires
+const R=50, C=2*Math.PI*R, ARC=0.75;
+document.querySelectorAll('.gauge').forEach(g=>{
+  g.innerHTML = `<svg viewBox="0 0 120 120">
+      <circle class="track" cx="60" cy="60" r="${R}" fill="none" stroke-width="9" stroke-linecap="round"
+        stroke-dasharray="${C*ARC} ${C}"/>
+      <circle class="val" cx="60" cy="60" r="${R}" fill="none" stroke-width="9" stroke-linecap="round"
+        stroke-dasharray="${C*ARC} ${C}" stroke-dashoffset="${C*ARC}"/>
+    </svg>
+    <div class="lbl"><b class="num">—</b><small>${g.dataset.sub}</small></div>`;
+});
+function setGauge(id,v){
+  const g=document.querySelector(`.gauge[data-id="${id}"]`), max=+g.dataset.max;
+  const col = g.dataset.unit==='°C' ? heat(v,max*.75,max*.88) : 'var(--acc)';
+  const c=g.querySelector('.val');
+  c.style.strokeDashoffset = C*ARC*(1-clamp(v/max,0,1));
+  c.style.stroke = col;
+  g.querySelector('b').textContent = Math.round(v)+g.dataset.unit;
+}
+function setBar(id,label,valTxt,pct,color){
+  $(id).innerHTML = `<div class="top"><span>${label}</span><b class="num">${valTxt}</b></div>
+    <div class="t"><div style="width:${clamp(pct,0,100)}%;background:${color||'linear-gradient(90deg,var(--acc),var(--acc2))'}"></div></div>`;
+}
+
+// Cœurs
+const NC=8; $('cores').innerHTML = Array.from({length:NC},(_,i)=>`<div class="core"><div class="b"><div id="core${i}"></div></div><small>C${i}</small></div>`).join('');
+
+// État simulé
+const S = {cpuT:48,cpuL:20,gpuT:42,gpuL:8,ssdT:38,vrmT:44,ram:11.8,down:2,up:.4,ping:12,
+  cores:Array(NC).fill(15), fans:[{n:'CPU',r:900},{n:'Pompe AIO',r:2600},{n:'Façade 1',r:750},{n:'Façade 2',r:760},{n:'Arrière',r:700},{n:'GPU',r:0}]};
+const hist = {cpu:[],gpu:[],ssd:[],vrm:[]};
+let up = 3*3600+12*60;
+
+function tick(){
+  const p=P[profile];
+  S.cpuL = drift(S.cpuL, p.load+rnd(-10,10), 6, 1, 100);
+  S.gpuL = drift(S.gpuL, p.load*1.1+rnd(-15,15), 8, 0, 100);
+  S.cpuT = drift(S.cpuT, 38+S.cpuL*.45, 1.2, 30, 95);
+  S.gpuT = drift(S.gpuT, 34+S.gpuL*.42, 1, 28, 90);
+  S.ssdT = drift(S.ssdT, 34+S.cpuL*.08, .4, 25, 80);
+  S.vrmT = drift(S.vrmT, 38+S.cpuL*.3, .6, 25, 105);
+  S.ram  = drift(S.ram, 10+S.cpuL*.08, .2, 6, 30);
+  S.down = drift(S.down, rnd(0,40), 5, 0, 300);
+  S.up   = drift(S.up, rnd(0,6), 1, 0, 50);
+  S.ping = drift(S.ping, 12, 3, 4, 80);
+  S.cores = S.cores.map(c=>drift(c, S.cpuL+rnd(-25,25), 10, 0, 100));
+
+  const cpuClk = 4.2 + S.cpuL/100*.8 + rnd(-.05,.05);
+  const cpuPwr = 25 + S.cpuL*.95;
+  const gpuPwr = 18 + S.gpuL*2.0;
+  setGauge('cpuTemp',S.cpuT); setGauge('cpuLoad',S.cpuL);
+  setGauge('gpuTemp',S.gpuT); setGauge('gpuLoad',S.gpuL);
+  $('cpuClk').innerHTML = cpuClk.toFixed(2)+'<em>GHz</em>';
+  $('cpuPwr').innerHTML = Math.round(cpuPwr)+'<em>W</em>';
+  $('cpuV').innerHTML = (1.05+S.cpuL/100*.2).toFixed(3)+'<em>V</em>';
+  $('gpuClk').innerHTML = Math.round(S.gpuL<5?210:2475+rnd(-30,30))+'<em>MHz</em>';
+  $('gpuPwr').innerHTML = Math.round(gpuPwr)+'<em>W</em>';
+  $('gpuHot').innerHTML = Math.round(S.gpuT+11)+'<em>°C</em>';
+  S.cores.forEach((c,i)=>$('core'+i).style.height=c+'%');
+
+  const vram = 1.2 + S.gpuL/100*8.5;
+  setBar('vram','VRAM',`${vram.toFixed(1)} / 12 Go`, vram/12*100);
+  const gfan = S.gpuT<55 ? 0 : Math.round((S.gpuT-50)*55*p.fan);
+  S.fans[5].r = gfan;
+  setBar('gpuFan','Ventilateurs GPU', gfan? gfan+' tr/min':'0 tr/min (arrêt)', gfan/3000*100, 'var(--cool)');
+
+  setBar('ram','Utilisation',`${(S.ram/32*100).toFixed(0)} %`, S.ram/32*100);
+  $('ramUsed').innerHTML = S.ram.toFixed(1)+'<em>Go</em>';
+  $('ramFree').innerHTML = (32-S.ram).toFixed(1)+'<em>Go</em>';
+  $('ramT').innerHTML = Math.round(36+S.cpuL*.08)+'<em>°C</em>';
+
+  const mobo=[['VRM',S.vrmT,80,95],['Chipset',46+S.cpuL*.05,70,85],['Carte mère',33+S.cpuL*.04,55,70],['Socket',S.cpuT-6,80,90]];
+  $('mobo').innerHTML = mobo.map(([n,t,w,h])=>`<tr><td>${n}</td><td class="r num" style="color:${heat(t,w,h)}">${t.toFixed(1)} °C</td></tr>`).join('');
+
+  const disks=[
+    ['NVMe Samsung 990 Pro 2 To (C:)',61,S.ssdT,`${(S.cpuL*12).toFixed(0)} / ${(S.cpuL*4).toFixed(0)} Mo/s`,98],
+    ['NVMe WD SN770 1 To (D:)',44,S.ssdT-3,`${(S.cpuL*3).toFixed(0)} / 0 Mo/s`,100],
+    ['HDD Seagate 4 To (E:)',78,31.5+rnd(-.2,.2),'0 / 0 Mo/s',91]];
+  $('disks').innerHTML = disks.map(([n,u,t,io,h])=>`<tr><td>${n}</td>
+    <td style="width:22%"><div class="bar"><div class="t"><div style="width:${u}%;background:${u>75?'var(--warn)':'var(--cool)'}"></div></div></div><small style="color:var(--mut)">${u} %</small></td>
+    <td class="r num" style="color:${heat(t,55,70)}">${t.toFixed(0)} °C</td><td class="r num">${io}</td>
+    <td class="r"><span class="tag ${h<95?'w':''}">${h} %</span></td></tr>`).join('');
+
+  S.fans.forEach((f,i)=>{ if(i===0) f.r=Math.round((500+S.cpuT*12)*p.fan); else if(i>1&&i<5) f.r=Math.round((450+S.cpuT*6)*p.fan+rnd(-15,15)); else if(i===1) f.r=Math.round(2600+rnd(-20,20)); });
+  $('fans').innerHTML = S.fans.map(f=>`<tr><td><svg class="fan" viewBox="0 0 24 24" style="animation-duration:${f.r?Math.max(.2,600/f.r):0}s;${f.r?'':'animation:none;opacity:.35'}"><path fill="var(--cool)" d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm.5-9C17 2 17 7.5 13 10l-1 .2V2.4l.5-.4ZM22 12.5c0 4.5-5.5 4.5-8 .5l-.2-1h7.8l.4.5ZM11.5 22C7 22 7 16.5 11 14l1-.2v7.8l-.5.4ZM2 11.5C2 7 7.5 7 10 11l.2 1H2.4l-.4-.5Z"/></svg>${f.n}</td><td class="r num">${f.r} <span style="color:var(--dim)">tr/min</span></td></tr>`).join('');
+
+  $('netDown').innerHTML = S.down.toFixed(1)+'<em>Mb/s</em>';
+  $('netUp').innerHTML = S.up.toFixed(1)+'<em>Mb/s</em>';
+  $('ping').innerHTML = Math.round(S.ping)+'<em>ms</em>';
+  $('pwrTotal').textContent = Math.round(cpuPwr+gpuPwr+65)+' W';
+  $('clock').textContent = new Date().toLocaleTimeString('fr-FR');
+  up++; $('uptime').textContent = `${Math.floor(up/3600)} h ${String(Math.floor(up/60)%60).padStart(2,'0')} min`;
+
+  // Alertes
+  const al=[];
+  const add=(lvl,t,d)=>al.push(`<div class="alert"><span class="ic" style="background:var(--${lvl})"></span><div><b>${t}</b><span>${d}</span></div></div>`);
+  S.cpuT>80 ? add('hot','CPU chaud',`${S.cpuT.toFixed(0)} °C — seuil 80 °C`) : add('ok','CPU','Température dans la plage normale');
+  S.gpuT>75 ? add('warn','GPU chaud',`${S.gpuT.toFixed(0)} °C — seuil 75 °C`) : add('ok','GPU','Température dans la plage normale');
+  add('warn','Disque E: presque plein','78 % utilisé — seuil 75 %');
+  add('ok','Ventilation','6 ventilateurs détectés, aucun bloqué');
+  $('alerts').innerHTML = al.join('');
+
+  // Historique
+  for (const [k,v] of [['cpu',S.cpuT],['gpu',S.gpuT],['ssd',S.ssdT],['vrm',S.vrmT]]) { hist[k].push(v); if(hist[k].length>60) hist[k].shift(); }
+  draw();
+}
+
+function draw(){
+  const cv=$('chart'), dpr=devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  cv.width=w*dpr; cv.height=h*dpr;
+  const x=cv.getContext('2d'); x.scale(dpr,dpr);
+  const pad={l:34,r:8,t:8,b:18}, min=20, max=100;
+  const Y=v=>pad.t+(1-(v-min)/(max-min))*(h-pad.t-pad.b);
+  const X=i=>pad.l+i/59*(w-pad.l-pad.r);
+  x.font='11px Segoe UI'; x.fillStyle='#5b6476'; x.strokeStyle='#232a37'; x.lineWidth=1;
+  for(let v=20; v<=100; v+=20){ x.beginPath(); x.moveTo(pad.l,Y(v)); x.lineTo(w-pad.r,Y(v)); x.stroke(); x.fillText(v+'°',4,Y(v)+4); }
+  x.fillText('-60 s',pad.l,h-3); x.fillText('maintenant',w-pad.r-60,h-3);
+  const css=getComputedStyle(document.documentElement);
+  [['cpu','--acc'],['gpu','--cool'],['ssd','--ok'],['vrm','--warn']].forEach(([k,c])=>{
+    const d=hist[k], off=60-d.length; if(d.length<2) return;
+    x.strokeStyle=css.getPropertyValue(c).trim(); x.lineWidth=2; x.lineJoin='round';
+    x.beginPath(); d.forEach((v,i)=>i?x.lineTo(X(i+off),Y(v)):x.moveTo(X(i+off),Y(v))); x.stroke();
+  });
+}
+
+// Pré-remplir l'historique pour que le graphe ne soit pas vide au lancement
+for(let i=0;i<40;i++) tick();
+setInterval(tick,1000);
+addEventListener('resize',draw);
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Fichiers fabriqués
+bin/
+obj/
+publish/
+*.old.exe
+*.update.exe
+
+# Outils et images d'essai, propres à ce PC
+.claude/
+/*.png
+.vs/
+*.user

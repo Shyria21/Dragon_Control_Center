@@ -1,0 +1,54 @@
+# Fabrique l'exe et publie une nouvelle version dès que <Version> change dans app/DragonControlCenter.csproj.
+# Si cette version existe déjà, rien n'est publié.
+name: Publier une version
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publier
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Lire la version
+        id: version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content app/DragonControlCenter.csproj -Raw)).SelectSingleNode('//Version').InnerText.Trim()
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Version invalide : $v" }
+          $existe = @(gh release list --limit 200 --json tagName --jq '.[].tagName') -contains "v$v"
+          if ($LASTEXITCODE -ne 0) { throw "Lecture des versions impossible" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "nouvelle=$(if ($existe) { 'non' } else { 'oui' })" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $v, deja publiee : $existe"
+
+      - uses: actions/setup-dotnet@v5
+        if: steps.version.outputs.nouvelle == 'oui'
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Fabriquer l'exe
+        if: steps.version.outputs.nouvelle == 'oui'
+        shell: pwsh
+        working-directory: app
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none "-p:UpdateRepo=$env:GITHUB_REPOSITORY" -o ../publish -nologo
+
+      - name: Publier
+        if: steps.version.outputs.nouvelle == 'oui'
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "v$env:VERSION" publish/DragonControlCenter.exe --target $env:GITHUB_SHA --title "Version $env:VERSION" --notes-file NOUVEAUTES.md --latest
