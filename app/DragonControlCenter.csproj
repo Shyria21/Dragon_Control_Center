@@ -9,7 +9,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>DragonControlCenter</AssemblyName>
     <Product>Dragon Control Center</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <!-- Projet GitHub « compte/projet » : rempli automatiquement quand GitHub fabrique l'exe. Vide = pas de mise à jour. -->
     <UpdateRepo></UpdateRepo>
     <UpdateUrl Condition="'$(UpdateUrl)' == '' And '$(UpdateRepo)' != ''">https://api.github.com/repos/$(UpdateRepo)/releases/latest</UpdateUrl>
@@ -31,6 +31,7 @@
   <ItemGroup>
     <EmbeddedResource Include="wwwroot\index.html" LogicalName="index.html" />
     <EmbeddedResource Include="dragon.png" LogicalName="dragon.png" />
+    <EmbeddedResource Include="$(MSBuildProjectDirectory)\..\NOUVEAUTES.md" LogicalName="notes.md" />
   </ItemGroup>
 
 </Project>

@@ -1,2 +1,2 @@
-- Le logiciel se met à jour tout seul depuis GitHub
-- Le nom du watercooling se règle sur chaque PC, dans Paramètres
+- Nouvelle fenêtre « À propos » (en bas à gauche, sous la version)
+- Profil Discord du créateur : un clic l'ouvre dans Discord

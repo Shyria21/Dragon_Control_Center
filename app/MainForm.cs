@@ -488,8 +488,14 @@ public sealed class MainForm : Form
                 case "installUpdate":
                     InstallUpdate();
                     break;
-                case "toggleOverlay":
-                    ToggleOverlay();
+                case "openDiscord":
+                    // Par l'Explorateur : le navigateur ne s'ouvre pas en administrateur.
+                    try { Process.Start(new ProcessStartInfo("explorer.exe", DiscordProfile) { UseShellExecute = false })?.Dispose(); } catch { }
+                    break;
+                case "copyDiscord":
+                    try { Clipboard.SetText(DiscordUser); } catch { }
+                    break;
+                case "toggleOverlay":                    ToggleOverlay();
                     break;
                 case "deleteGame":
                     _games.Delete(root.GetProperty("id").GetString() ?? "");
@@ -518,11 +524,24 @@ public sealed class MainForm : Form
             startup = Startup.IsEnabled(),
             isAdmin = HardwareService.IsAdmin,
             version = Application.ProductVersion,
+            notes = ReleaseNotes,
         });
     }
 
-    void SendGames()
+    const string DiscordProfile = "https://discord.com/users/199703695351480320";
+    const string DiscordUser = "shivxrush";
+
+    static readonly string ReleaseNotes = ReadResource("notes.md");
+
+    static string ReadResource(string name)
     {
+        using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
+        if (s == null) return "";
+        using var r = new StreamReader(s);
+        return r.ReadToEnd();
+    }
+
+    void SendGames()    {
         if (_webReady && Visible) Post(new { type = "games", data = _games.List() });
     }
 

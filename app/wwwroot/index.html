@@ -32,7 +32,17 @@
   .side-foot{margin-top:auto;padding:12px 10px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
   .side-foot .row{display:flex;justify-content:space-between;margin-top:4px}
   .side-foot b{color:var(--txt);font-weight:500}
-
+  .about-link{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--acc);cursor:pointer;font-size:12.5px}
+  .about-link:hover{color:var(--acc2)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50}
+  .modal[hidden]{display:none}
+  .modal .box{width:400px;max-width:calc(100% - 40px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;font-size:13px}
+  .modal .sep{border-top:1px solid var(--line);margin:12px 0}
+  .modal .x{background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer;line-height:1;padding:4px}
+  .modal .x:hover{color:var(--txt)}
+  .creator{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+  .creator:hover{border-color:#5865f2}
+  .creator img{width:44px;height:44px;border-radius:50%;object-fit:cover}
   main{padding:22px 26px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
   header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
   header h1{font-size:20px;font-weight:600}
@@ -178,6 +188,7 @@
       <div class="row"><span>Mode</span><b id="mode">—</b></div>
       <div class="row"><span>Capteurs</span><b class="num" id="sensorCount">—</b></div>
       <div class="row"><span>Version</span><b id="version">—</b></div>
+      <a class="about-link" id="aboutOpen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>À propos</a>
     </div>
   </aside>
 
@@ -387,6 +398,31 @@
       </div>
     </section>
   </main>
+</div>
+
+<div class="modal" id="about" hidden>
+  <div class="box" role="dialog" aria-label="À propos">
+    <div style="display:flex;align-items:center;gap:12px">
+      <img id="aboutLogo" alt="" style="width:52px;height:52px">
+      <div style="flex:1"><b style="font-size:18px;letter-spacing:.5px">DRAGON</b><div style="color:var(--mut)">Control Center · version <span id="aboutVersion">—</span></div></div>
+      <button class="x" id="aboutClose" aria-label="Fermer">×</button>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span id="aboutUpd">—</span><button class="btn ghost" id="aboutCheck" style="padding:5px 10px;font-size:12px">Vérifier</button></div>
+    <div class="sep"></div>
+    <div style="color:var(--mut);margin-bottom:4px">Nouveautés de cette version</div>
+    <div id="aboutNotes" style="line-height:1.6">—</div>
+    <div class="sep"></div>
+    <div style="color:var(--mut);margin-bottom:8px">Créé par</div>
+    <div class="creator" id="creator" title="Ouvrir le profil Discord">
+      <img alt="" src="data:image/jpeg;base64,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">
+      <div style="flex:1;min-width:0">
+        <b style="font-size:15px;letter-spacing:2px">SĦYŔÏΛ</b>
+        <div style="color:var(--mut);display:flex;align-items:center;gap:5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="#5865f2"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.7 15.7 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.9 20l1.1-1.8c-.6-.2-1.2-.5-1.7-.9l.4-.3a12 12 0 0 0 10.6 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.8a17 17 0 0 0 5.3-2.7c.4-4.5-.7-8.5-3.1-12ZM8.7 14.9c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Zm6.6 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z"/></svg>shivxrush</div>
+      </div>
+      <button class="btn ghost" id="copyDiscord" style="padding:5px 10px;font-size:12px">Copier</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -680,9 +716,31 @@ function renderUpdate(){
     available:'Disponible : ' + (u.version || ''), downloading:'Téléchargement…', installing:'Installation…', error:u.message}[u.state] || '—';
   $('updCheck').disabled = busy || u.state === 'disabled' || u.state === 'checking';
   $('updCheck').style.opacity = $('updCheck').disabled ? .5 : 1;
+  if (typeof renderAbout === 'function' && !$('about').hidden) renderAbout();
 }
 $('updCheck').onclick = () => send({type:'checkUpdate'});
-renderUpdate();
+
+/* À propos */
+let notes = '';
+function renderAbout(){
+  $('aboutVersion').textContent = $('version').textContent;
+  $('aboutUpd').textContent = $('updStatus').textContent;
+  $('aboutCheck').disabled = $('updCheck').disabled; $('aboutCheck').style.opacity = $('updCheck').style.opacity;
+  const lines = notes.split('\n').map(l => l.replace(/^[#\-*\s]+/, '').trim()).filter(Boolean);
+  $('aboutNotes').innerHTML = lines.length ? lines.map(l => '• ' + esc(l)).join('<br>') : '—';
+}
+const openAbout = () => { $('aboutLogo').src = document.querySelector('.brand .logo').src; renderAbout(); $('about').hidden = false; };
+const closeAbout = () => $('about').hidden = true;
+$('aboutOpen').onclick = openAbout;
+$('aboutClose').onclick = closeAbout;
+$('about').onclick = e => { if (e.target === $('about')) closeAbout(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('about').hidden) closeAbout(); });
+$('aboutCheck').onclick = () => send({type:'checkUpdate'});
+$('creator').onclick = () => send({type:'openDiscord'});
+$('copyDiscord').onclick = e => {
+  e.stopPropagation(); send({type:'copyDiscord'});
+  $('copyDiscord').textContent = 'Copié'; setTimeout(() => $('copyDiscord').textContent = 'Copier', 1500);
+};renderUpdate();
 
 $('startup').onchange = e => send({type:'setStartup', on: e.target.checked});
 
@@ -889,9 +947,9 @@ function handle(m){
     case 'init':
       settings = m.settings; history = m.history || []; startup = m.startup; isAdmin = m.isAdmin;
       $('version').textContent = $('updVersion').textContent = (m.version || '').split('+')[0];
-      renderSettings(); renderHistory(); break;
+      notes = m.notes || ''; renderSettings(); renderHistory(); break;
     case 'alert': history.unshift(m.data); if (history.length > 300) history.length = 300; renderHistory(); break;
-    case 'navigate': show(m.view); break;
+    case 'navigate': if (m.view === 'about') openAbout(); else show(m.view); break;
     case 'update': update = m.data; renderUpdate(); break;
     case 'games': games = m.data || []; if (view === 'games') renderGames(); renderLive(last); break;
     case 'history':
