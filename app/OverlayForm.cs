@@ -224,7 +224,8 @@ public sealed class OverlayForm : Form
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.DrawImage(IconFactory.Logo, pad - 1 * sc, y - 2 * sc, logo, logo);
         g.InterpolationMode = oldInterp;
-        using (var b = new SolidBrush(Acc)) g.DrawString("SENTINEL", fTitle, b, pad + logo + 3 * sc, y);
+        using (var fName = new Font(IconFactory.NameFont, 10f * sc, FontStyle.Regular, GraphicsUnit.Pixel))
+        using (var b = new SolidBrush(Acc)) g.DrawString("SENTINEL", fName, b, pad + logo + 3 * sc, y);
         var clock = DateTime.Now.ToString("HH:mm", Fr);
         var csz = g.MeasureString(clock, fTitle);
         g.DrawString(clock, fTitle, bDim, right - csz.Width, y);

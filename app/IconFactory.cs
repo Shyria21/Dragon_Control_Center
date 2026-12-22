@@ -21,6 +21,25 @@ static class IconFactory
     /// <summary>La même tête sur fond bleu foncé, visible sur une barre des tâches claire ou sombre.</summary>
     static Image Tray => _tray ??= Load("tray.png");
 
+    static System.Drawing.Text.PrivateFontCollection? _name;
+
+    /// <summary>Police du nom (Orbitron, réduite aux lettres de SENTINEL).</summary>
+    public static FontFamily NameFont
+    {
+        get
+        {
+            if (_name != null) return _name.Families[0];
+            using var s = typeof(IconFactory).Assembly.GetManifestResourceStream("nom.ttf")!;
+            var data = ReadAll(s);
+            var mem = System.Runtime.InteropServices.Marshal.AllocCoTaskMem(data.Length); // doit rester en mémoire tant que la police sert
+            System.Runtime.InteropServices.Marshal.Copy(data, 0, mem, data.Length);
+            var fonts = new System.Drawing.Text.PrivateFontCollection();
+            fonts.AddMemoryFont(mem, data.Length);
+            _name = fonts;
+            return fonts.Families[0];
+        }
+    }
+
     static Image Load(string name)
     {
         using var s = typeof(IconFactory).Assembly.GetManifestResourceStream(name)!;

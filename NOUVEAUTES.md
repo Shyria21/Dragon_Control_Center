@@ -1,1 +1,2 @@
-- Le projet s'appelle partout Sentinel, sans changement dans le logiciel
+- Nouvelle police pour le nom Sentinel
+- Même changement sur l'appli Android : envoyez-la depuis la page « Téléphone »

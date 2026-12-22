@@ -390,7 +390,7 @@ public sealed class PhoneServer : IDisposable
         <style>body{margin:0;min-height:100vh;box-sizing:border-box;padding:40px 24px;background:#0b0d12;color:#e6e9ef;font:17px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;text-align:center}
         img{width:130px}h1{font-size:23px;margin:14px 0 26px}.b{display:block;box-sizing:border-box;width:100%;max-width:360px;background:#ff5a36;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:15px}
         .g{background:#171c26;border:1px solid #232a37}ol{max-width:330px;text-align:left;color:#aab3c5;padding-left:22px;margin:24px 0}li{margin:8px 0}.m{color:#8a93a6}</style>
-        <img alt="" src="data:image/png;base64,{{Convert.ToBase64String(Resource("dragon.png"))}}"><h1>Sentinel</h1>{{content}}</html>
+        <img alt="" src="data:image/png;base64,{{Convert.ToBase64String(Resource("dragon.png"))}}"><style>@font-face{font-family:Nom;src:url(data:font/ttf;base64,{{Convert.ToBase64String(Resource("nom.ttf"))}})}</style><h1 style="font-family:Nom,sans-serif">SENTINEL</h1>{{content}}</html>
         """;
 }
 
