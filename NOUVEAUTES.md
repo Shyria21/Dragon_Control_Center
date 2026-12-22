@@ -1,3 +1,2 @@
-- Le logiciel s'appelle maintenant Sentinel
-- Vos réglages, vos parties et vos téléphones sont gardés
-- L'appli Android change aussi de nom : envoyez-la depuis la page « Téléphone »
+- Le dossier et le fichier du logiciel s'appellent aussi Sentinel
+- Le déplacement se fait tout seul, vos réglages sont gardés

@@ -67,6 +67,8 @@ static class Program
             return 0;
         }
 
+        if (Installer.Migrate(args)) return 0; // versions installées sous l'ancien nom
+
         ApplicationConfiguration.Initialize();
         Application.Run(new MainForm(startHidden: tray));
         GC.KeepAlive(mutex);

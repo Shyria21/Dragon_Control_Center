@@ -12,9 +12,9 @@ namespace DragonControlCenter;
 static class Installer
 {
     const string AppName = "Sentinel";
-    /// <summary>Nom avant la version 1.6. Gardé pour le dossier et l'exe : les mises à jour et le démarrage en dépendent.</summary>
-    const string OldName = "Dragon Control Center";
-    const string ExeName = "DragonControlCenter.exe";
+    const string ExeName = "Sentinel.exe";
+    // Avant la version 1.6.1 : voir Migrate.
+    const string OldName = "Dragon Control Center", OldExeName = "DragonControlCenter.exe";
     const string LoaderName = "WebView2Loader.dll";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DragonControlCenter";
 
@@ -32,8 +32,16 @@ static class Installer
     static string Folder(Environment.SpecialFolder f) =>
         TestRoot != null ? Directory.CreateDirectory(Path.Combine(TestRoot, f.ToString())).FullName : Environment.GetFolderPath(f);
 
-    public static string InstallDir => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), OldName);
-    public static string InstalledExe => Path.Combine(InstallDir, ExeName);
+    static string NewDir => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), AppName);
+    static string NewExe => Path.Combine(NewDir, ExeName);
+    static string OldDir => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), OldName);
+    static string OldExe => Path.Combine(OldDir, OldExeName);
+
+    /// <summary>Ce programme est encore à l'ancien endroit. Si le déménagement échoue, il continue d'y fonctionner.</summary>
+    static bool IsOld => SamePath(Exe, OldExe);
+    public static string InstallDir => IsOld ? OldDir : NewDir;
+    public static string InstalledExe => IsOld ? OldExe : NewExe;
+    static bool SamePath(string a, string b) => string.Equals(Path.GetFullPath(a), b, StringComparison.OrdinalIgnoreCase);
     static string[] Links(string name) => new[]
     {
         Path.Combine(Folder(Environment.SpecialFolder.CommonPrograms), name + ".lnk"),
@@ -45,7 +53,84 @@ static class Installer
     static string System32(string exe) => Path.Combine(Environment.SystemDirectory, exe);
 
     /// <summary>Ce programme est celui de Program Files.</summary>
-    public static bool IsInstalled => string.Equals(Path.GetFullPath(Exe), InstalledExe, StringComparison.OrdinalIgnoreCase);
+    public static bool IsInstalled => SamePath(Exe, InstalledExe);
+
+    // ---------- Déménagement (versions installées avant la 1.6.1) ----------
+
+    /// <summary>Le dossier « Sentinel » appartient à un autre logiciel du même nom : on n'y touche pas.</summary>
+    static bool Taken => Directory.Exists(NewDir) && Directory.EnumerateFileSystemEntries(NewDir).Any() && !IsOurs(NewExe);
+
+    static bool IsOurs(string exe)
+    {
+        try { return File.Exists(exe) && FileVersionInfo.GetVersionInfo(exe).InternalName?.StartsWith("DragonControlCenter") == true; } // AssemblyName du projet
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// Copie le logiciel de « Dragon Control Center » vers « Sentinel » et lance cette copie, qui corrige les raccourcis,
+    /// le démarrage et le pare-feu puis supprime l'ancien dossier (RemoveOld). true = cette instance doit se fermer.
+    /// </summary>
+    public static bool Migrate(string[] args)
+    {
+        if (!IsOld || !CanWrite) return false;
+        bool copied = false;
+        try
+        {
+            if (Taken) return false;
+            Directory.CreateDirectory(NewDir);
+            if (!(FileVersion(NewExe) > FileVersion(Exe))) // jamais à la place d'une version plus récente
+            {
+                var temp = Path.ChangeExtension(NewExe, ".update.exe"); // une copie interrompue ne laisse pas un exe incomplet
+                copied = true;
+                File.Copy(Exe, temp, overwrite: true);
+                File.Move(temp, NewExe, overwrite: true);
+            }
+            WriteLoader(NewDir);
+            var psi = new ProcessStartInfo(NewExe) { UseShellExecute = false, WorkingDirectory = NewDir };
+            foreach (var a in args.Where(a => a != "--relaunch").Append("--relaunch")) psi.ArgumentList.Add(a);
+            using var p = Process.Start(psi);
+            return p != null;
+        }
+        catch
+        {
+            if (copied) DeleteFiles(NewDir, ExeName);
+            return false;
+        }
+    }
+
+    /// <summary>Supprime l'ancien dossier, quand plus rien ne démarre depuis lui.</summary>
+    static void RemoveOld()
+    {
+        if (IsOld || !Directory.Exists(OldDir) || !TestingOrStartupMoved()) return;
+        for (int i = 0; i < 20 && !DeleteFiles(OldDir, OldExeName); i++) Thread.Sleep(500); // l'ancienne instance finit de se fermer
+    }
+
+    static bool TestingOrStartupMoved()
+    {
+        if (Testing) return true;
+        Startup.RepairIfMoved();
+        return !Startup.TaskTargets(OldExe);
+    }
+
+    /// <summary>Nos fichiers seulement, puis le dossier s'il est vide (un fichier ajouté par l'utilisateur est gardé).</summary>
+    /// <returns>false = un de nos fichiers est encore ouvert.</returns>
+    static bool DeleteFiles(string dir, string exeName)
+    {
+        try
+        {
+            if (!Directory.Exists(dir)) return true;
+            bool done = true;
+            foreach (var f in OurFiles(dir, Path.Combine(dir, exeName)))
+                try { File.Delete(f); } catch { done = false; }
+            if (done && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
+            return done;
+        }
+        catch { return false; }
+    }
+
+    static IEnumerable<string> OurFiles(string dir, string exe) =>
+        new[] { exe, Path.ChangeExtension(exe, ".old.exe"), Path.ChangeExtension(exe, ".update.exe"), Path.Combine(dir, LoaderName), Path.Combine(dir, "task.xml") }
+            .Concat(Directory.GetFiles(dir, "logo-*.ico"));
 
     // ---------- Installation ----------
 
@@ -71,6 +156,7 @@ static class Installer
     public static int Install(bool startup)
     {
         if (!CanWrite || IsInstalled) return 1;
+        if (Taken) return 2;
         string old = Path.ChangeExtension(InstalledExe, null) + ".old.exe";
         try
         {
@@ -143,6 +229,7 @@ static class Installer
         try { Register(); } catch { }
         try { RenameShortcuts(); } catch { }
         try { RefreshIcons(); } catch { }
+        try { RemoveOld(); } catch { }
     }
 
     /// <summary>Les raccourcis créés sous l'ancien nom prennent le nouveau. Un raccourci supprimé n'est pas recréé.</summary>
@@ -191,11 +278,12 @@ static class Installer
     /// <summary>Un autre exemplaire est déjà installé et au moins aussi récent : c'est lui qu'il faut ouvrir.</summary>
     public static bool OpenInstalledInstead(string[] args)
     {
-        if (IsInstalled || !File.Exists(InstalledExe)) return false;
-        if (!(FileVersion(InstalledExe) >= FileVersion(Exe))) return false;
+        var exe = IsOurs(NewExe) ? NewExe : OldExe;
+        if (SamePath(Exe, exe)) return false;
+        if (!File.Exists(exe) || !(FileVersion(exe) >= FileVersion(Exe))) return false;
         try
         {
-            var psi = new ProcessStartInfo(InstalledExe) { UseShellExecute = false, WorkingDirectory = InstallDir };
+            var psi = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };
             foreach (var a in args) psi.ArgumentList.Add(a);
             using var p = Process.Start(psi);
             return p != null;
@@ -246,7 +334,7 @@ static class Installer
                 AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
 
         // Ferme uniquement le logiciel installé, pas un autre programme du même nom.
-        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(ExeName)))
+        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(InstalledExe)))
             using (p)
                 try
                 {
@@ -260,11 +348,12 @@ static class Installer
         foreach (var lnk in Shortcuts.Concat(Links(OldName))) try { File.Delete(lnk); } catch { }
         try { Hive.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false); } catch { }
 
-        // Cet exe est encore ouvert : son dossier est supprimé juste après la fermeture.
+        // Cet exe est encore ouvert : nos fichiers sont supprimés juste après la fermeture, puis le dossier s'il est vide.
+        var files = string.Join(" ", OurFiles(InstallDir, InstalledExe).Select(f => $"\"{f}\""));
         try
         {
             Process.Start(new ProcessStartInfo(System32("cmd.exe"),
-                $"/d /c \"\"{System32("ping.exe")}\" -n 4 127.0.0.1 >nul & rd /s /q \"{InstallDir}\"\"")
+                $"/d /c \"\"{System32("ping.exe")}\" -n 4 127.0.0.1 >nul & del /f /q {files} & rd \"{InstallDir}\"\"")
             {
                 CreateNoWindow = true,
                 UseShellExecute = false,

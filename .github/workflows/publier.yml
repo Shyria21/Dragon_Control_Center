@@ -51,4 +51,7 @@ jobs:
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: gh release create "v$env:VERSION" publish/DragonControlCenter.exe --target $env:GITHUB_SHA --title "Version $env:VERSION" --notes-file NOUVEAUTES.md --latest
+        run: |
+          # Le même fichier sous deux noms : les versions avant la 1.6.1 cherchent DragonControlCenter.exe.
+          Copy-Item publish/DragonControlCenter.exe publish/Sentinel.exe
+          gh release create "v$env:VERSION" publish/Sentinel.exe publish/DragonControlCenter.exe --target $env:GITHUB_SHA --title "Version $env:VERSION" --notes-file NOUVEAUTES.md --latest

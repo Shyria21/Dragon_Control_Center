@@ -26,7 +26,7 @@ static class Startup
     /// <summary>La tâche planifiée existe et lance bien cet exe-ci (pas un ancien emplacement).</summary>
     public static bool TaskTargetsThisExe() => TaskTargets(Exe);
 
-    static bool TaskTargets(string exe)
+    public static bool TaskTargets(string exe)
     {
         var (code, xml) = SchTasksOutput($"/Query /TN \"{TaskName}\" /XML");
         var m = System.Text.RegularExpressions.Regex.Match(xml, "<Command>(.*?)</Command>");
@@ -42,6 +42,13 @@ static class Startup
     /// si le logiciel n'est pas installé dans Program Files. Renvoie true si une correction a été faite.
     /// </summary>
     public static bool RepairIfMoved()
+    {
+        lock (RepairLock) return Repair();
+    }
+
+    static readonly object RepairLock = new();
+
+    static bool Repair()
     {
 #if DEBUG
         return false; // un build de développement ne doit jamais prendre la place de l'exe publié

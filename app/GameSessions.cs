@@ -40,7 +40,7 @@ sealed class GameSessions
         "discord", "spotify", "steam", "steamwebhelper", "epicgameslauncher", "battle.net", "galaxyclient", "eadesktop",
         "explorer", "dwm", "code", "devenv", "obs64", "obs32", "vlc", "mpc-hc64", "teams", "ms-teams", "slack", "zoom",
         "applicationframehost", "searchhost", "startmenuexperiencehost", "shellexperiencehost", "textinputhost",
-        "nvidia overlay", "nvcontainer", "dragoncontrolcenter", "powershell", "windowsterminal", "cmd", "notepad",
+        "nvidia overlay", "nvcontainer", "dragoncontrolcenter", "sentinel", "powershell", "windowsterminal", "cmd", "notepad",
         // Captures d'écran, enregistrement, outils Windows
         "snippingtool", "screenclippinghost", "screensketch", "sharex", "greenshot", "lightshot", "screenpresso", "flameshot",
         "gamebar", "gamebarftserver", "gamebarpresencewriter", "xboxpcapp", "xboxapp", "nvidia share", "nvsphelper64", "amdrsserv", "radeonsoftware",

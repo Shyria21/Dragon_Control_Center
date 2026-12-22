@@ -8,10 +8,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>DragonControlCenter</AssemblyName>
-    <!-- Nom affiché par Windows. AssemblyName ne doit pas changer : les PC installés cherchent DragonControlCenter.exe pour se mettre à jour. -->
+    <!-- Nom affiché par Windows. AssemblyName ne doit pas changer : Installer.IsOurs s'en sert, et les anciennes versions cherchent DragonControlCenter.exe pour se mettre à jour. -->
     <Product>Sentinel</Product>
     <AssemblyTitle>Sentinel</AssemblyTitle>
-    <Version>1.6.0</Version>
+    <Version>1.6.1</Version>
     <!-- Projet GitHub « compte/projet » : rempli automatiquement quand GitHub fabrique l'exe. Vide = pas de mise à jour. -->
     <UpdateRepo></UpdateRepo>
     <UpdateUrl Condition="'$(UpdateUrl)' == '' And '$(UpdateRepo)' != ''">https://api.github.com/repos/$(UpdateRepo)/releases/latest</UpdateUrl>
