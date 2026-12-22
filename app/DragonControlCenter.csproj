@@ -9,10 +9,13 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>DragonControlCenter</AssemblyName>
     <Product>Dragon Control Center</Product>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <!-- Projet GitHub « compte/projet » : rempli automatiquement quand GitHub fabrique l'exe. Vide = pas de mise à jour. -->
     <UpdateRepo></UpdateRepo>
     <UpdateUrl Condition="'$(UpdateUrl)' == '' And '$(UpdateRepo)' != ''">https://api.github.com/repos/$(UpdateRepo)/releases/latest</UpdateUrl>
+    <!-- Rien n'est extrait dans le dossier temporaire, et aucun fichier extérieur ne se charge au démarrage. -->
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <StartupHookSupport>false</StartupHookSupport>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
     <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
@@ -21,7 +24,7 @@
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" GeneratePathProperty="true" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,6 +34,7 @@
   <ItemGroup>
     <EmbeddedResource Include="wwwroot\index.html" LogicalName="index.html" />
     <EmbeddedResource Include="dragon.png" LogicalName="dragon.png" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" LogicalName="WebView2Loader.dll" />
     <EmbeddedResource Include="$(MSBuildProjectDirectory)\..\NOUVEAUTES.md" LogicalName="notes.md" />
   </ItemGroup>
 

@@ -32,7 +32,15 @@ static class Program
         // Lancé par l'ancienne version après téléchargement : prend sa place puis la relance.
         if (args.Length >= 1 && args[0] == "--apply-update") return Updater.Apply(args);
 
+        if (args.Contains("--install")) return Installer.Install(args.Contains("--startup"));
+        if (args.Contains("--uninstall")) return Installer.Uninstall(args.Contains("--quiet"));
+
         bool tray = args.Contains("--tray");
+
+#if !DEBUG
+        // Déjà installé dans Program Files : on ouvre cette version-là, pas une copie restée ailleurs.
+        if (Installer.OpenInstalledInstead(args)) return 0;
+#endif
 
         // Toujours en administrateur (sauf --standard) : c'est indispensable pour lire tous les capteurs.
         if (!HardwareService.IsAdmin && !args.Contains("--standard") && TryElevate(tray, args))

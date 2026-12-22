@@ -44,7 +44,7 @@ jobs:
         if: steps.version.outputs.nouvelle == 'oui'
         shell: pwsh
         working-directory: app
-        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none "-p:UpdateRepo=$env:GITHUB_REPOSITORY" -o ../publish -nologo
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none "-p:UpdateRepo=$env:GITHUB_REPOSITORY" -o ../publish -nologo
 
       - name: Publier
         if: steps.version.outputs.nouvelle == 'oui'

@@ -22,11 +22,11 @@ winget install namazso.PawnIO
 
 L'appli se lance **toujours en administrateur** :
 - au démarrage de Windows et au double-clic, via la tâche planifiée « Dragon Control Center » (aucune fenêtre UAC) ;
-- si la tâche n'existe pas encore, Windows demande une confirmation (UAC). Activer ensuite « Lancer avec Windows » dans Paramètres crée la tâche.
+- si la tâche n'existe pas encore, Windows demande une confirmation (UAC). « Lancer avec Windows » crée la tâche, seulement si le logiciel est installé dans Program Files.
 - `DragonControlCenter.exe --standard` force le mode standard (sans droits admin).
 
 ## Installation
-Télécharger `DragonControlCenter.exe` dans les « Releases » du projet, le mettre dans un dossier à lui et le lancer. Ensuite, le logiciel se met à jour tout seul (bouton « Mettre à jour »).
+Télécharger `DragonControlCenter.exe` dans les « Releases » du projet, l'ouvrir et cliquer sur « Installer ». Le logiciel se copie dans `C:\Program Files\Dragon Control Center` ; le fichier téléchargé peut être supprimé. Pour l'enlever : Paramètres Windows → Applications. Ensuite, le logiciel se met à jour tout seul (bouton « Mettre à jour »).
 
 ## Publier une nouvelle version
 1. Augmenter `<Version>` dans `app/DragonControlCenter.csproj` (par exemple 1.1.0 → 1.2.0).
@@ -40,5 +40,5 @@ LibreHardwareMonitorLib (MPL 2.0), Microsoft.Diagnostics.Tracing.TraceEvent (MIT
 ## Recompiler
 ```powershell
 cd app
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o ..\publish
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o ..\publish
 ```

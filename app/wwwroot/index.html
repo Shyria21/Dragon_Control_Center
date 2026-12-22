@@ -207,6 +207,7 @@
     </header>
 
     <div id="updateBanner" hidden></div>
+    <div id="installBanner" hidden></div>
     <div id="banner" hidden></div>
 
     <!-- ============ VUE D'ENSEMBLE ============ -->
@@ -398,6 +399,21 @@
       </div>
     </section>
   </main>
+</div>
+
+<div class="modal" id="install" hidden>
+  <div class="box" role="dialog" aria-label="Installation">
+    <div style="display:flex;align-items:center;gap:12px">
+      <img id="installLogo" alt="" style="width:52px;height:52px">
+      <div style="flex:1"><b style="font-size:17px">Installer Dragon Control Center</b><div style="color:var(--mut)">À faire une seule fois sur ce PC</div></div>
+    </div>
+    <div class="sep"></div>
+    <div style="line-height:1.6">Le logiciel sera copié dans Program Files, un dossier protégé par Windows. Aucun autre programme ne pourra le remplacer sans votre accord.</div>
+    <div style="line-height:1.6;color:var(--mut);margin-top:6px">Vos réglages et vos rapports de parties sont gardés.</div>
+    <div class="field" style="margin-top:14px"><label>Lancer avec Windows, avec tous les capteurs</label><label class="switch"><input type="checkbox" id="installStartup" checked><span></span></label></div>
+    <div id="installMsg" style="color:var(--warn);margin-top:10px" hidden></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn ghost" id="installLater">Plus tard</button><button class="btn" id="installGo">Installer</button></div>
+  </div>
 </div>
 
 <div class="modal" id="about" hidden>
@@ -685,7 +701,9 @@ function renderSettings(){
   $('ovScale').value = String(settings.overlayScale ?? 1.4);
   $('ovOpacity').value = Math.round((settings.overlayOpacity ?? .85) * 100);
   $('ovOpacityVal').textContent = $('ovOpacity').value + ' %';
-  $('startupHint').textContent = isAdmin
+  $('startupHint').textContent = !installed
+    ? "Sans installation, l'application démarre en mode standard, avec moins de capteurs."
+    : isAdmin
     ? "L'application démarrera en administrateur à l'ouverture de session, sans demande de confirmation."
     : "Astuce : activez cette option depuis le mode administrateur pour démarrer avec tous les capteurs.";
 }
@@ -719,6 +737,18 @@ function renderUpdate(){
   if (typeof renderAbout === 'function' && !$('about').hidden) renderAbout();
 }
 $('updCheck').onclick = () => send({type:'checkUpdate'});
+
+/* Installation dans Program Files */
+let installed = true, installAsked = false;
+const setInstalling = on => { $('installGo').disabled = $('installLater').disabled = on; $('installGo').textContent = on ? 'Installation…' : 'Installer'; };
+const openInstall = () => { $('installLogo').src = document.querySelector('.brand .logo').src; $('installMsg').hidden = true; setInstalling(false); $('install').hidden = false; };
+function renderInstall(){
+  $('installBanner').hidden = installed;
+  $('installBanner').innerHTML = installed ? '' : `<div class="banner"><div><b>Installation conseillée</b><span>Installez le logiciel pour le protéger et le lancer avec Windows, avec tous les capteurs.</span></div><button class="btn" onclick="openInstall()">Installer</button></div>`;
+  if (!installed && !installAsked) { installAsked = true; openInstall(); }
+}
+$('installLater').onclick = () => $('install').hidden = true;
+$('installGo').onclick = () => { $('installMsg').hidden = true; setInstalling(true); send({type:'install', startup: $('installStartup').checked}); };
 
 /* À propos */
 let notes = '';
@@ -947,9 +977,13 @@ function handle(m){
     case 'init':
       settings = m.settings; history = m.history || []; startup = m.startup; isAdmin = m.isAdmin;
       $('version').textContent = $('updVersion').textContent = (m.version || '').split('+')[0];
-      notes = m.notes || ''; renderSettings(); renderHistory(); break;
+      notes = m.notes || ''; installed = m.installed !== false; renderInstall(); renderSettings(); renderHistory(); break;
     case 'alert': history.unshift(m.data); if (history.length > 300) history.length = 300; renderHistory(); break;
     case 'navigate': if (m.view === 'about') openAbout(); else show(m.view); break;
+    case 'install':
+      setInstalling(false);
+      $('installMsg').textContent = m.state === 'error' ? 'Installation impossible : ' + m.message : 'Installation annulée : Windows a besoin de votre accord.';
+      $('installMsg').hidden = false; break;
     case 'update': update = m.data; renderUpdate(); break;
     case 'games': games = m.data || []; if (view === 'games') renderGames(); renderLive(last); break;
     case 'history':

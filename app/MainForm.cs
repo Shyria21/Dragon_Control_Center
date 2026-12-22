@@ -87,7 +87,15 @@ public sealed class MainForm : Form
                 _alerts.Info("app.updated", "Mise à jour installée", $"Dragon Control Center est maintenant en version {Application.ProductVersion.Split('+')[0]}.");
             else if (argv.Contains("--update-failed"))
                 _alerts.Info("app.updated", "Mise à jour non installée", "Le fichier du logiciel n'a pas pu être remplacé. La version précédente a été gardée.");
-            await Task.Run(Updater.CleanUp);
+            if (argv.Contains("--installed"))
+            {
+                bool startup = argv.Contains("--startup");
+                string? err = Installer.Testing ? null : await Task.Run(() => Startup.Set(startup));
+                _alerts.Info("app.installed", "Installation terminée",
+                    err ?? "Dragon Control Center est installé dans Program Files. Vous pouvez supprimer le fichier téléchargé.");
+                SendInit();
+            }
+            await Task.Run(() => { Updater.CleanUp(); Installer.Refresh(); });
             await Task.Delay(TimeSpan.FromSeconds(5), _cts.Token);
             using var timer = new PeriodicTimer(TimeSpan.FromHours(6));
             do await _updater.CheckAsync(quiet: true, _cts.Token);
@@ -121,6 +129,19 @@ public sealed class MainForm : Form
     async void InstallUpdate()
     {
         if (await _updater.InstallAsync(showWindow: Visible, _cts.Token)) Quit();
+    }
+
+    bool _installing;
+
+    async void InstallApp(bool startup)
+    {
+        if (_installing || Installer.IsInstalled) return;
+        _installing = true;
+        string state = "cancelled", message = "";
+        try { if (await Installer.RequestAsync(startup)) { Quit(); return; } }
+        catch (Exception ex) { state = "error"; message = ex.Message; }
+        _installing = false;
+        Post(new { type = "install", state, message });
     }
 
     // ---------- Mini-fenêtre de jeu ----------
@@ -360,7 +381,9 @@ public sealed class MainForm : Form
                                         : "Mode standard : relancez en administrateur pour les températures CPU et carte mère.");
             if (await Task.Run(Startup.RepairIfMoved))
                 _alerts.Info("app.startup", "Démarrage avec Windows mis à jour",
-                    "L'application a changé d'emplacement : le lancement automatique pointe maintenant vers " + Environment.ProcessPath);
+                    Installer.IsInstalled
+                        ? "Le lancement automatique utilise maintenant la version installée dans Program Files."
+                        : "Le logiciel démarrera en mode standard. Installez-le pour retrouver tous les capteurs dès l'ouverture de Windows.");
             _fps.Start();
             _games.Load();
             _games.Changed += SendGames;
@@ -422,6 +445,7 @@ public sealed class MainForm : Form
 #if DEBUG
             if (Environment.GetCommandLineArgs().Contains("--test")) webDir += "-test"; // ne gêne pas l'instance normale
 #endif
+            CoreWebView2Environment.SetLoaderDllFolderPath(await Task.Run(Installer.LoaderFolder));
             var env = await CoreWebView2Environment.CreateAsync(null, webDir);
             await _web.EnsureCoreWebView2Async(env);
             var ws = _web.CoreWebView2.Settings;
@@ -459,6 +483,7 @@ public sealed class MainForm : Form
                     SendUpdate();
                     if (_pendingView != null) { Post(new { type = "navigate", view = _pendingView }); _pendingView = null; }
 #if DEBUG
+                    if (Environment.GetCommandLineArgs().Contains("--auto-install")) _ = _web.CoreWebView2.ExecuteScriptAsync("setTimeout(() => document.querySelector('#installGo').click(), 3000)");
                     { var a = Environment.GetCommandLineArgs(); int vi = Array.IndexOf(a, "--view"); if (vi >= 0 && vi + 1 < a.Length) Post(new { type = "navigate", view = a[vi + 1] }); }
 #endif
                     break;
@@ -488,9 +513,12 @@ public sealed class MainForm : Form
                 case "installUpdate":
                     InstallUpdate();
                     break;
+                case "install":
+                    InstallApp(root.GetProperty("startup").GetBoolean());
+                    break;
                 case "openDiscord":
                     // Par l'Explorateur : le navigateur ne s'ouvre pas en administrateur.
-                    try { Process.Start(new ProcessStartInfo("explorer.exe", DiscordProfile) { UseShellExecute = false })?.Dispose(); } catch { }
+                    try { Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), DiscordProfile) { UseShellExecute = false })?.Dispose(); } catch { }
                     break;
                 case "copyDiscord":
                     try { Clipboard.SetText(DiscordUser); } catch { }
@@ -523,6 +551,7 @@ public sealed class MainForm : Form
             history,
             startup = Startup.IsEnabled(),
             isAdmin = HardwareService.IsAdmin,
+            installed = Installer.IsInstalled,
             version = Application.ProductVersion,
             notes = ReleaseNotes,
         });

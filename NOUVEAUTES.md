@@ -1,2 +1,3 @@
-- Nouvelle fenêtre « À propos » (en bas à gauche, sous la version)
-- Profil Discord du créateur : un clic l'ouvre dans Discord
+- Le logiciel s'installe dans Program Files, un dossier protégé par Windows
+- Le démarrage avec Windows est mieux protégé
+- Désinstallation possible depuis Paramètres Windows → Applications

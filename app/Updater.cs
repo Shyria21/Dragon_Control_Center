@@ -175,7 +175,7 @@ public sealed class Updater
     static string Explain(Exception ex) => ex switch
     {
         HttpRequestException or OperationCanceledException => "GitHub ne répond pas. Vérifiez la connexion Internet.",
-        UnauthorizedAccessException => "le dossier du logiciel est protégé en écriture.",
+        UnauthorizedAccessException => "relancez d'abord le logiciel en administrateur.",
         _ => ex.Message,
     };
 
