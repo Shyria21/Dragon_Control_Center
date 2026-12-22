@@ -9,7 +9,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>DragonControlCenter</AssemblyName>
     <Product>Dragon Control Center</Product>
-    <Version>1.4.1</Version>
+    <Version>1.4.2</Version>
     <!-- Projet GitHub « compte/projet » : rempli automatiquement quand GitHub fabrique l'exe. Vide = pas de mise à jour. -->
     <UpdateRepo></UpdateRepo>
     <UpdateUrl Condition="'$(UpdateUrl)' == '' And '$(UpdateRepo)' != ''">https://api.github.com/repos/$(UpdateRepo)/releases/latest</UpdateUrl>
@@ -35,6 +35,7 @@
     <EmbeddedResource Include="wwwroot\index.html" LogicalName="index.html" />
     <EmbeddedResource Include="dragon.png" LogicalName="dragon.png" />
     <EmbeddedResource Include="tray.png" LogicalName="tray.png" />
+    <EmbeddedResource Include="icon.ico" LogicalName="icon.ico" />
     <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" LogicalName="WebView2Loader.dll" />
     <EmbeddedResource Include="$(MSBuildProjectDirectory)\..\NOUVEAUTES.md" LogicalName="notes.md" />
   </ItemGroup>

@@ -76,7 +76,13 @@ public sealed class MainForm : Form
 
     // ---------- Mise à jour ----------
 
-    /// <summary>Cherche une nouvelle version au démarrage puis toutes les 6 heures.</summary>
+    // GitHub accepte 60 demandes par heure et par connexion Internet : large, même avec plusieurs PC.
+    static readonly TimeSpan UpdateEvery = TimeSpan.FromMinutes(30), UpdateRetry = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// Cherche une nouvelle version au démarrage, puis toutes les 30 minutes (5 si GitHub n'a pas répondu),
+    /// et quand la fenêtre revient au premier plan (voir OnActivated).
+    /// </summary>
     async Task UpdateLoop()
     {
         _updater.Changed += OnUpdateChanged;
@@ -97,11 +103,24 @@ public sealed class MainForm : Form
             }
             await Task.Run(() => { Updater.CleanUp(); Installer.Refresh(); });
             await Task.Delay(TimeSpan.FromSeconds(5), _cts.Token);
-            using var timer = new PeriodicTimer(TimeSpan.FromHours(6));
-            do await _updater.CheckAsync(quiet: true, _cts.Token);
-            while (await timer.WaitForNextTickAsync(_cts.Token));
+            while (_updater.Current.State != "disabled")
+            {
+                bool ok = await _updater.CheckAsync(quiet: true, _cts.Token);
+                var wait = ok ? UpdateEvery : UpdateRetry;
+#if DEBUG
+                if (argv.Contains("--fast-update")) wait /= 300; // essais : 6 s, ou 1 s après un échec
+#endif
+                await Task.Delay(wait, _cts.Token);
+            }
         }
         catch (OperationCanceledException) { }
+    }
+
+    /// <summary>La fenêtre est ouverte ou revient au premier plan : bon moment pour proposer une mise à jour.</summary>
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (DateTime.UtcNow - _updater.LastCheck > UpdateRetry) _ = _updater.CheckAsync(quiet: true, _cts.Token);
     }
 
     void OnUpdateChanged()

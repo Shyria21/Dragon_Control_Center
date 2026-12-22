@@ -36,6 +36,9 @@ public sealed class Updater
     long _size;
     bool _busy;
 
+    /// <summary>Heure (UTC) de la dernière recherche.</summary>
+    public DateTime LastCheck { get; private set; } = DateTime.UtcNow;
+
     public UpdateState Current { get; private set; } = new() { State = Url == "" ? "disabled" : "idle" };
     public event Action? Changed;
 
@@ -52,10 +55,12 @@ public sealed class Updater
     void Set(UpdateState s) { Current = s; Changed?.Invoke(); }
 
     /// <param name="quiet">Vérification automatique : une panne de réseau n'affiche pas d'erreur.</param>
-    public async Task CheckAsync(bool quiet, CancellationToken ct)
+    /// <returns>false = GitHub n'a pas répondu, à réessayer bientôt.</returns>
+    public async Task<bool> CheckAsync(bool quiet, CancellationToken ct)
     {
-        if (Url == "" || _busy) return;
+        if (Url == "" || _busy) return true;
         _busy = true;
+        LastCheck = DateTime.UtcNow;
         var before = Current;
         try
         {
@@ -63,7 +68,7 @@ public sealed class Updater
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(20));
             using var res = await Http.GetAsync(Url, cts.Token);
-            if (res.StatusCode == HttpStatusCode.NotFound) { Set(new() { State = "uptodate" }); return; } // aucune version publiée
+            if (res.StatusCode == HttpStatusCode.NotFound) { Set(new() { State = "uptodate" }); return true; } // aucune version publiée
             res.EnsureSuccessStatusCode();
             using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(cts.Token));
             var root = doc.RootElement;
@@ -72,12 +77,12 @@ public sealed class Updater
                 || Normalize(latest) <= CurrentVersion)
             {
                 Set(new() { State = "uptodate" });
-                return;
+                return true;
             }
 
             var asset = root.GetProperty("assets").EnumerateArray()
                 .FirstOrDefault(a => a.GetProperty("name").GetString() == AssetName);
-            if (asset.ValueKind != JsonValueKind.Object) { Set(new() { State = "uptodate" }); return; }
+            if (asset.ValueKind != JsonValueKind.Object) { Set(new() { State = "uptodate" }); return true; }
 
             _assetUrl = asset.GetProperty("browser_download_url").GetString();
             _size = asset.GetProperty("size").GetInt64();
@@ -88,11 +93,13 @@ public sealed class Updater
                 Version = Normalize(latest).ToString(),
                 Notes = root.TryGetProperty("body", out var b) ? b.GetString() : null,
             });
+            return true;
         }
-        catch (Exception) when (ct.IsCancellationRequested) { }
+        catch (Exception) when (ct.IsCancellationRequested) { return true; }
         catch (Exception ex)
         {
             Set(quiet ? before : new() { State = "error", Message = "Vérification impossible : " + Explain(ex) });
+            return false;
         }
         finally { _busy = false; }
     }

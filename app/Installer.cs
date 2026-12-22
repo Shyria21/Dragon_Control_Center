@@ -86,7 +86,9 @@ static class Installer
         }
         catch { return 2; }
 
-        foreach (var lnk in Shortcuts) try { CreateShortcut(lnk); } catch { }
+        string? icon = null;
+        try { icon = WriteIcon(); } catch { }
+        foreach (var lnk in Shortcuts) try { CreateShortcut(lnk, icon); } catch { }
         try { Register(); } catch { }
 
         var psi = new ProcessStartInfo(InstalledExe) { UseShellExecute = false, WorkingDirectory = InstallDir };
@@ -100,15 +102,19 @@ static class Installer
         return 0;
     }
 
-    static void CreateShortcut(string path)
+    static void CreateShortcut(string path, string? icon)
     {
         var type = Type.GetTypeFromProgID("WScript.Shell")!;
         dynamic shell = Activator.CreateInstance(type)!;
         dynamic lnk = shell.CreateShortcut(path);
+        string location = (icon ?? InstalledExe) + ",0";
+        if (File.Exists(path) && lnk.IconLocation == location && lnk.TargetPath == InstalledExe) return; // déjà bon
+        lnk.IconLocation = location;
         lnk.TargetPath = InstalledExe;
         lnk.WorkingDirectory = InstallDir;
         lnk.Description = "Surveillance du PC";
         lnk.Save();
+        SHChangeNotify(0x2000 /* élément modifié */, 0x1005 /* chemin, tout de suite */, path, IntPtr.Zero);
     }
 
     /// <summary>Inscrit (ou met à jour) le logiciel dans Paramètres Windows → Applications.</summary>
@@ -126,11 +132,39 @@ static class Installer
         k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
     }
 
-    /// <summary>Après une mise à jour : version affichée par Windows.</summary>
+    /// <summary>À chaque démarrage du logiciel installé : version affichée par Windows et icône des raccourcis.</summary>
     public static void Refresh()
     {
-        if (IsInstalled && CanWrite) try { Register(); } catch { }
+        if (!IsInstalled || !CanWrite) return;
+        try { Register(); } catch { }
+        try { RefreshIcons(); } catch { }
     }
+
+    /// <summary>
+    /// Windows garde une copie de l'icône d'un exe même quand il est remplacé, et le prévenir ne suffit pas.
+    /// Les raccourcis utilisent donc un fichier dont le nom change avec le logo : Windows ne l'a jamais en mémoire.
+    /// </summary>
+    static void RefreshIcons()
+    {
+        var icon = WriteIcon();
+        foreach (var lnk in Shortcuts.Where(File.Exists)) // un raccourci supprimé par l'utilisateur n'est pas recréé
+            try { CreateShortcut(lnk, icon); } catch { }
+        foreach (var f in Directory.GetFiles(InstallDir, "logo-*.ico"))
+            if (!string.Equals(f, icon, StringComparison.OrdinalIgnoreCase)) try { File.Delete(f); } catch { }
+    }
+
+    static string WriteIcon()
+    {
+        using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("icon.ico")!;
+        var data = new byte[s.Length];
+        s.ReadExactly(data);
+        var file = Path.Combine(InstallDir, $"logo-{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data))[..8]}.ico");
+        if (!File.Exists(file) || new FileInfo(file).Length != data.Length) File.WriteAllBytes(file, data);
+        return file;
+    }
+
+    [System.Runtime.InteropServices.DllImport("shell32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern void SHChangeNotify(int eventId, uint flags, string? item1, IntPtr item2);
 
     static Version? FileVersion(string exe)
     {

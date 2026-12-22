@@ -1,2 +1,2 @@
-- Nouveau logo dans tout le logiciel
-- Petites icônes simplifiées, avec la tête du dragon, plus faciles à reconnaître
+- Les mises à jour sont proposées même si le logiciel reste ouvert
+- L'icône du Bureau affiche bien le nouveau logo après une mise à jour
