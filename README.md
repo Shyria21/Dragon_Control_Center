@@ -1,6 +1,6 @@
 # Sentinel
 
-Anciennement « Dragon Control Center » (jusqu'à la version 1.5). Une version installée sous cet ancien nom se déplace toute seule dans `C:\Program Files\Sentinel` à la mise à jour. Le dossier des réglages garde l'ancien nom. Dans les « Releases », `DragonControlCenter.exe` est le même fichier que `Sentinel.exe` : à garder tant que des PC ont une version avant la 1.6.1.
+Anciennement « Dragon Control Center » (jusqu'à la version 1.5). Une version installée sous cet ancien nom se déplace toute seule dans `C:\Program Files\Sentinel Control Center` à la mise à jour. Le dossier des réglages garde l'ancien nom. Dans les « Releases », `DragonControlCenter.exe` est le même fichier que `Sentinel.exe` : à garder tant que des PC ont une version avant la 1.6.1.
 
 Surveillance du PC (températures, charges, ventilateurs, disques, réseau) avec icône dans la barre des tâches et notifications Windows.
 
@@ -28,7 +28,7 @@ L'appli se lance **toujours en administrateur** :
 - `Sentinel.exe --standard` force le mode standard (sans droits admin).
 
 ## Installation
-Télécharger `Sentinel.exe` dans les « Releases » du projet, l'ouvrir et cliquer sur « Installer ». Le logiciel se copie dans `C:\Program Files\Sentinel` ; le fichier téléchargé peut être supprimé. Pour l'enlever : Paramètres Windows → Applications. Ensuite, le logiciel se met à jour tout seul (bouton « Mettre à jour »).
+Télécharger `Sentinel.exe` dans les « Releases » du projet, l'ouvrir et cliquer sur « Installer ». Le logiciel se copie dans `C:\Program Files\Sentinel Control Center` ; le fichier téléchargé peut être supprimé. Pour l'enlever : Paramètres Windows → Applications. Ensuite, le logiciel se met à jour tout seul (bouton « Mettre à jour »).
 
 ## Affichage sur téléphone Android
 Page « Téléphone » → **Afficher le code**, puis scanner le code avec le téléphone (Android 8 ou plus récent, même box que le PC). Lecture seule, réseau local uniquement (port 47810, TCP et UDP). En administrateur, le logiciel crée lui-même la règle du pare-feu, limitée au réseau local, et la retire quand l'affichage est désactivé. L'icône de réseau en haut de l'appli permet de choisir un autre PC.

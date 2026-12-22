@@ -12,9 +12,9 @@ namespace DragonControlCenter;
 static class Installer
 {
     const string AppName = "Sentinel";
-    const string ExeName = "Sentinel.exe";
-    // Avant la version 1.6.1 : voir Migrate.
-    const string OldName = "Dragon Control Center", OldExeName = "DragonControlCenter.exe";
+    const string DirName = "Sentinel Control Center", ExeName = "Sentinel.exe";
+    /// <summary>Nom des raccourcis avant la version 1.6.</summary>
+    const string OldName = "Dragon Control Center";
     const string LoaderName = "WebView2Loader.dll";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DragonControlCenter";
 
@@ -32,15 +32,16 @@ static class Installer
     static string Folder(Environment.SpecialFolder f) =>
         TestRoot != null ? Directory.CreateDirectory(Path.Combine(TestRoot, f.ToString())).FullName : Environment.GetFolderPath(f);
 
-    static string NewDir => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), AppName);
+    static string NewDir => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), DirName);
     static string NewExe => Path.Combine(NewDir, ExeName);
-    static string OldDir => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), OldName);
-    static string OldExe => Path.Combine(OldDir, OldExeName);
+    /// <summary>Anciens emplacements, du plus récent au plus ancien : version 1.6.1, puis avant. Voir Migrate.</summary>
+    static string[] OldExes => new[] { @"Sentinel\Sentinel.exe", @"Dragon Control Center\DragonControlCenter.exe" }
+        .Select(p => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), p)).ToArray();
 
-    /// <summary>Ce programme est encore à l'ancien endroit. Si le déménagement échoue, il continue d'y fonctionner.</summary>
-    static bool IsOld => SamePath(Exe, OldExe);
-    public static string InstallDir => IsOld ? OldDir : NewDir;
-    public static string InstalledExe => IsOld ? OldExe : NewExe;
+    /// <summary>Ce programme est encore à un ancien endroit. Si le déménagement échoue, il continue d'y fonctionner.</summary>
+    static bool IsOld => OldExes.Any(o => SamePath(Exe, o));
+    public static string InstalledExe => OldExes.FirstOrDefault(o => SamePath(Exe, o)) ?? NewExe;
+    public static string InstallDir => Path.GetDirectoryName(InstalledExe)!;
     static bool SamePath(string a, string b) => string.Equals(Path.GetFullPath(a), b, StringComparison.OrdinalIgnoreCase);
     static string[] Links(string name) => new[]
     {
@@ -55,9 +56,9 @@ static class Installer
     /// <summary>Ce programme est celui de Program Files.</summary>
     public static bool IsInstalled => SamePath(Exe, InstalledExe);
 
-    // ---------- Déménagement (versions installées avant la 1.6.1) ----------
+    // ---------- Déménagement (versions installées avant la 1.6.2) ----------
 
-    /// <summary>Le dossier « Sentinel » appartient à un autre logiciel du même nom : on n'y touche pas.</summary>
+    /// <summary>Le nouveau dossier appartient à un autre logiciel du même nom : on n'y touche pas.</summary>
     static bool Taken => Directory.Exists(NewDir) && Directory.EnumerateFileSystemEntries(NewDir).Any() && !IsOurs(NewExe);
 
     static bool IsOurs(string exe)
@@ -67,7 +68,7 @@ static class Installer
     }
 
     /// <summary>
-    /// Copie le logiciel de « Dragon Control Center » vers « Sentinel » et lance cette copie, qui corrige les raccourcis,
+    /// Copie le logiciel d'un ancien dossier vers « Sentinel Control Center » et lance cette copie, qui corrige les raccourcis,
     /// le démarrage et le pare-feu puis supprime l'ancien dossier (RemoveOld). true = cette instance doit se fermer.
     /// </summary>
     public static bool Migrate(string[] args)
@@ -98,18 +99,22 @@ static class Installer
         }
     }
 
-    /// <summary>Supprime l'ancien dossier, quand plus rien ne démarre depuis lui.</summary>
+    /// <summary>Supprime les anciens dossiers, quand plus rien ne démarre depuis eux.</summary>
     static void RemoveOld()
     {
-        if (IsOld || !Directory.Exists(OldDir) || !TestingOrStartupMoved()) return;
-        for (int i = 0; i < 20 && !DeleteFiles(OldDir, OldExeName); i++) Thread.Sleep(500); // l'ancienne instance finit de se fermer
+        if (IsOld) return;
+        foreach (var old in OldExes.Where(IsOurs)) // jamais le dossier d'un autre logiciel nommé Sentinel
+        {
+            if (!TestingOrStartupMoved(old)) continue;
+            for (int i = 0; i < 20 && !DeleteFiles(Path.GetDirectoryName(old)!, Path.GetFileName(old)); i++) Thread.Sleep(500); // l'ancienne instance finit de se fermer
+        }
     }
 
-    static bool TestingOrStartupMoved()
+    static bool TestingOrStartupMoved(string old)
     {
         if (Testing) return true;
         Startup.RepairIfMoved();
-        return !Startup.TaskTargets(OldExe);
+        return !Startup.TaskTargets(old);
     }
 
     /// <summary>Nos fichiers seulement, puis le dossier s'il est vide (un fichier ajouté par l'utilisateur est gardé).</summary>
@@ -120,10 +125,13 @@ static class Installer
         {
             if (!Directory.Exists(dir)) return true;
             bool done = true;
-            foreach (var f in OurFiles(dir, Path.Combine(dir, exeName)))
+            var exe = Path.Combine(dir, exeName);
+            foreach (var f in OurFiles(dir, exe).Where(f => f != exe))
                 try { File.Delete(f); } catch { done = false; }
-            if (done && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
-            return done;
+            if (!done) return false;
+            File.Delete(exe); // en dernier : c'est lui qui montre que le dossier est à nous (IsOurs)
+            if (!Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
+            return true;
         }
         catch { return false; }
     }
@@ -278,9 +286,8 @@ static class Installer
     /// <summary>Un autre exemplaire est déjà installé et au moins aussi récent : c'est lui qu'il faut ouvrir.</summary>
     public static bool OpenInstalledInstead(string[] args)
     {
-        var exe = IsOurs(NewExe) ? NewExe : OldExe;
-        if (SamePath(Exe, exe)) return false;
-        if (!File.Exists(exe) || !(FileVersion(exe) >= FileVersion(Exe))) return false;
+        var exe = OldExes.Prepend(NewExe).FirstOrDefault(IsOurs);
+        if (exe == null || SamePath(Exe, exe) || !(FileVersion(exe) >= FileVersion(Exe))) return false;
         try
         {
             var psi = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };

@@ -1,2 +1,2 @@
-- Le dossier et le fichier du logiciel s'appellent aussi Sentinel
+- Le dossier du logiciel s'appelle maintenant « Sentinel Control Center »
 - Le déplacement se fait tout seul, vos réglages sont gardés
