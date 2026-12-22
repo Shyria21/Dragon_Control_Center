@@ -7,7 +7,7 @@ using System.Security.Principal;
 using System.Text.RegularExpressions;
 using LibreHardwareMonitor.Hardware;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>Lit tous les capteurs via LibreHardwareMonitor et produit un <see cref="Snapshot"/>.</summary>
 public sealed class HardwareService : IDisposable

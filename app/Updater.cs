@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>État de la mise à jour, envoyé tel quel à l'interface.</summary>
 public sealed class UpdateState
@@ -46,7 +46,7 @@ public sealed class Updater
     static HttpClient MakeClient()
     {
         var h = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-        h.DefaultRequestHeaders.UserAgent.ParseAdd("DragonControlCenter");
+        h.DefaultRequestHeaders.UserAgent.ParseAdd("Sentinel");
         return h;
     }
 

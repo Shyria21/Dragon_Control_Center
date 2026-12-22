@@ -36,7 +36,7 @@ Page « Téléphone » → **Afficher le code**, puis scanner le code avec le t�
 Le code de l'appli est dans `android/`. Après une modification : augmenter `versionCode` et `versionName` dans `android/AndroidManifest.xml`, lancer `powershell -ExecutionPolicy Bypass -File .\android\build-apk.ps1` (met à jour `app/telephone.apk`), puis publier une nouvelle version du logiciel. Le script utilise le dossier `Outils_Android`, placé à côté du projet, qui contient aussi la clé de signature : à garder et à ne jamais publier.
 
 ## Publier une nouvelle version
-1. Augmenter `<Version>` dans `app/DragonControlCenter.csproj` (par exemple 1.1.0 → 1.2.0).
+1. Augmenter `<Version>` dans `app/Sentinel.csproj` (par exemple 1.1.0 → 1.2.0).
 2. Décrire les changements dans `NOUVEAUTES.md`.
 3. Dans GitHub Desktop : **Commit**, puis **Push origin**.
 

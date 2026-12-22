@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 public enum Level { Info, Warning, Critical }
 

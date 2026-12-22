@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>Seuils d'alerte et préférences, enregistrés dans %APPDATA%\DragonControlCenter\settings.json.</summary>
 public sealed class Settings
@@ -47,7 +47,7 @@ public sealed class Settings
     {
         get
         {
-            var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DragonControlCenter");
+            var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DragonControlCenter"); // nom d'origine : les réglages existants y sont
             Directory.CreateDirectory(d);
             return d;
         }

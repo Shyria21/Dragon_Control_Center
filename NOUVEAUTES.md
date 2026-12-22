@@ -1,2 +1,1 @@
-- Le dossier du logiciel s'appelle maintenant « Sentinel Control Center »
-- Le déplacement se fait tout seul, vos réglages sont gardés
+- Le projet s'appelle partout Sentinel, sans changement dans le logiciel

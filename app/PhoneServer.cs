@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.Json;
 using QRCoder;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>
 /// Affichage sur téléphone Android. Lecture seule : un téléphone accepté reçoit les valeurs, il ne peut rien commander.

@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Text.Json;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>Rapport d'une partie : envoyé tel quel à l'interface (onglet « Parties »).</summary>
 public sealed class GameSession

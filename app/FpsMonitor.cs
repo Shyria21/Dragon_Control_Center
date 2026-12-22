@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Diagnostics.Tracing;
 using Microsoft.Diagnostics.Tracing.Session;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>
 /// Mesure les images par seconde du jeu au premier plan, comme PresentMon : on écoute les événements
@@ -12,7 +12,7 @@ namespace DragonControlCenter;
 /// </summary>
 sealed class FpsMonitor : IDisposable
 {
-    const string SessionName = "DragonControlCenter-FPS";
+    const string SessionName = "Sentinel-FPS";
     static readonly Guid Dxgi = new("CA11C036-0102-4A2D-A6AD-F03CFED5D3C9");    // DirectX 10/11/12
     static readonly Guid D3d9 = new("783ACA0A-790E-4D7F-8451-AA850511C6B9");    // DirectX 9
     static readonly Guid DxgKrnl = new("802EC45A-1E99-4B83-9920-87C98277BA9D"); // pilote graphique (Vulkan, OpenGL…)

@@ -3,7 +3,7 @@ using System.Drawing.Text;
 using System.Globalization;
 using System.Runtime.InteropServices;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>
 /// Mini-fenêtre de jeu : toujours au premier plan, ne prend jamais le focus (le jeu ne se réduit pas)

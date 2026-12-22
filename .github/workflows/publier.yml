@@ -1,4 +1,4 @@
-# Fabrique l'exe et publie une nouvelle version dès que <Version> change dans app/DragonControlCenter.csproj.
+# Fabrique l'exe et publie une nouvelle version dès que <Version> change dans app/Sentinel.csproj.
 # Si cette version existe déjà, rien n'est publié.
 name: Publier une version
 
@@ -27,7 +27,7 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $v = ([xml](Get-Content app/DragonControlCenter.csproj -Raw)).SelectSingleNode('//Version').InnerText.Trim()
+          $v = ([xml](Get-Content app/Sentinel.csproj -Raw)).SelectSingleNode('//Version').InnerText.Trim()
           if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Version invalide : $v" }
           $existe = @(gh release list --limit 200 --json tagName --jq '.[].tagName') -contains "v$v"
           if ($LASTEXITCODE -ne 0) { throw "Lecture des versions impossible" }
@@ -53,5 +53,5 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           # Le même fichier sous deux noms : les versions avant la 1.6.1 cherchent DragonControlCenter.exe.
-          Copy-Item publish/DragonControlCenter.exe publish/Sentinel.exe
+          Copy-Item publish/Sentinel.exe publish/DragonControlCenter.exe
           gh release create "v$env:VERSION" publish/Sentinel.exe publish/DragonControlCenter.exe --target $env:GITHUB_SHA --title "Version $env:VERSION" --notes-file NOUVEAUTES.md --latest

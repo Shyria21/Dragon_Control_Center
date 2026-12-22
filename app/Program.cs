@@ -3,10 +3,11 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 static class Program
 {
+    // Noms d'origine : une ancienne et une nouvelle version ne doivent pas tourner ensemble.
     public const string ShowEventName = "DragonControlCenter_Show";
     const string MutexName = "DragonControlCenter_SingleInstance";
 

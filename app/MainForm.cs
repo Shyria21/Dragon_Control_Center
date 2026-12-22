@@ -5,7 +5,7 @@ using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>
 /// Fenêtre principale (interface HTML dans WebView2) + icône de la barre des tâches.

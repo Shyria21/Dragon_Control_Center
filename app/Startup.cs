@@ -4,7 +4,7 @@ using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>
 /// Démarrage avec Windows. Installé dans Program Files et en administrateur : tâche planifiée « plus hauts

@@ -1,7 +1,7 @@
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>
 /// Icône de la zone de notification : la tête du dragon sur fond bleu foncé, avec une pastille jaune (attention)

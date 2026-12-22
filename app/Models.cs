@@ -1,4 +1,4 @@
-﻿namespace DragonControlCenter;
+﻿namespace Sentinel;
 
 // Relevé envoyé à l'interface toutes les secondes. Champs publics : sérialisés tels quels en JSON (camelCase).
 

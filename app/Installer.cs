@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Reflection;
 using Microsoft.Win32;
 
-namespace DragonControlCenter;
+namespace Sentinel;
 
 /// <summary>
 /// Installation dans Program Files. Seul un administrateur peut y modifier l'exe : c'est ce qui permet
@@ -16,7 +16,7 @@ static class Installer
     /// <summary>Nom des raccourcis avant la version 1.6.</summary>
     const string OldName = "Dragon Control Center";
     const string LoaderName = "WebView2Loader.dll";
-    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DragonControlCenter";
+    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DragonControlCenter"; // nom d'origine, inscrit sur les PC déjà installés
 
 #if DEBUG
     // Essais sans droits administrateur : tout est placé dans ce dossier, et le registre dans HKCU.
@@ -63,7 +63,12 @@ static class Installer
 
     static bool IsOurs(string exe)
     {
-        try { return File.Exists(exe) && FileVersionInfo.GetVersionInfo(exe).InternalName?.StartsWith("DragonControlCenter") == true; } // AssemblyName du projet
+        try
+        {
+            if (!File.Exists(exe)) return false;
+            var v = FileVersionInfo.GetVersionInfo(exe); // d'autres logiciels s'appellent Sentinel : l'auteur compte aussi
+            return v.InternalName == "DragonControlCenter.dll" /* avant la 1.6.3 */ || v.InternalName == "Sentinel.dll" && v.CompanyName == "Shyria";
+        }
         catch { return false; }
     }
 
