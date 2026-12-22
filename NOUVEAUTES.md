@@ -1,3 +1,3 @@
-- Nouvelle page « Téléphone » : affichez ce PC sur un téléphone Android, à la maison
-- L'appli s'installe en scannant un code, sans rien taper
-- Le téléphone regarde seulement : rien ne passe par Internet
+- Le logiciel s'appelle maintenant Sentinel
+- Vos réglages, vos parties et vos téléphones sont gardés
+- L'appli Android change aussi de nom : envoyez-la depuis la page « Téléphone »

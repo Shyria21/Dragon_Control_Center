@@ -11,7 +11,9 @@ namespace DragonControlCenter;
 /// </summary>
 static class Installer
 {
-    const string AppName = "Dragon Control Center";
+    const string AppName = "Sentinel";
+    /// <summary>Nom avant la version 1.6. Gardé pour le dossier et l'exe : les mises à jour et le démarrage en dépendent.</summary>
+    const string OldName = "Dragon Control Center";
     const string ExeName = "DragonControlCenter.exe";
     const string LoaderName = "WebView2Loader.dll";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DragonControlCenter";
@@ -30,13 +32,14 @@ static class Installer
     static string Folder(Environment.SpecialFolder f) =>
         TestRoot != null ? Directory.CreateDirectory(Path.Combine(TestRoot, f.ToString())).FullName : Environment.GetFolderPath(f);
 
-    public static string InstallDir => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), AppName);
+    public static string InstallDir => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), OldName);
     public static string InstalledExe => Path.Combine(InstallDir, ExeName);
-    static string[] Shortcuts => new[]
+    static string[] Links(string name) => new[]
     {
-        Path.Combine(Folder(Environment.SpecialFolder.CommonPrograms), AppName + ".lnk"),
-        Path.Combine(Folder(Environment.SpecialFolder.CommonDesktopDirectory), AppName + ".lnk"),
+        Path.Combine(Folder(Environment.SpecialFolder.CommonPrograms), name + ".lnk"),
+        Path.Combine(Folder(Environment.SpecialFolder.CommonDesktopDirectory), name + ".lnk"),
     };
+    static string[] Shortcuts => Links(AppName);
 
     static string Exe => Environment.ProcessPath!;
     static string System32(string exe) => Path.Combine(Environment.SystemDirectory, exe);
@@ -88,6 +91,7 @@ static class Installer
 
         string? icon = null;
         try { icon = WriteIcon(); } catch { }
+        try { RenameShortcuts(); } catch { }
         foreach (var lnk in Shortcuts) try { CreateShortcut(lnk, icon); } catch { }
         try { Register(); } catch { }
 
@@ -137,7 +141,15 @@ static class Installer
     {
         if (!IsInstalled || !CanWrite) return;
         try { Register(); } catch { }
+        try { RenameShortcuts(); } catch { }
         try { RefreshIcons(); } catch { }
+    }
+
+    /// <summary>Les raccourcis créés sous l'ancien nom prennent le nouveau. Un raccourci supprimé n'est pas recréé.</summary>
+    static void RenameShortcuts()
+    {
+        foreach (var (old, now) in Links(OldName).Zip(Shortcuts))
+            if (File.Exists(old)) File.Move(old, now, overwrite: true);
     }
 
     /// <summary>
@@ -230,7 +242,7 @@ static class Installer
             try { Process.Start(new ProcessStartInfo(Exe, "--uninstall") { UseShellExecute = true, Verb = "runas" })?.Dispose(); return 0; }
             catch (Win32Exception) { return 1; }
         }
-        if (!quiet && MessageBox.Show("Désinstaller Dragon Control Center ?\n\nVos réglages et vos rapports de parties sont gardés.",
+        if (!quiet && MessageBox.Show("Désinstaller Sentinel ?\n\nVos réglages et vos rapports de parties sont gardés.",
                 AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
 
         // Ferme uniquement le logiciel installé, pas un autre programme du même nom.
@@ -245,7 +257,7 @@ static class Installer
                 catch { }
 
         if (TestRoot == null) { Startup.Set(false); Firewall.Remove(); }
-        foreach (var lnk in Shortcuts) try { File.Delete(lnk); } catch { }
+        foreach (var lnk in Shortcuts.Concat(Links(OldName))) try { File.Delete(lnk); } catch { }
         try { Hive.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false); } catch { }
 
         // Cet exe est encore ouvert : son dossier est supprimé juste après la fermeture.
@@ -260,7 +272,7 @@ static class Installer
             })?.Dispose();
         }
         catch { return 2; }
-        if (!quiet) MessageBox.Show("Dragon Control Center est désinstallé.", AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (!quiet) MessageBox.Show("Sentinel est désinstallé.", AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
         return 0;
     }
 }

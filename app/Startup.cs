@@ -13,7 +13,7 @@ namespace DragonControlCenter;
 /// </summary>
 static class Startup
 {
-    const string TaskName = "Dragon Control Center";
+    const string TaskName = "Dragon Control Center"; // nom d'origine : les PC déjà installés ont cette tâche
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     const string RunValue = "DragonControlCenter";
 
@@ -157,7 +157,7 @@ static class Startup
         return $"""
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Description>Lance Dragon Control Center à l'ouverture de session.</Description></RegistrationInfo>
+  <RegistrationInfo><Description>Lance Sentinel à l'ouverture de session.</Description></RegistrationInfo>
   <Triggers>
     <LogonTrigger><Enabled>true</Enabled><UserId>{user}</UserId><Delay>PT10S</Delay></LogonTrigger>
   </Triggers>

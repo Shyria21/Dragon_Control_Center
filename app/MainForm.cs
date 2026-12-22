@@ -47,7 +47,7 @@ public sealed class MainForm : Form
 
     public MainForm(bool startHidden)
     {
-        Text = "Dragon Control Center" + (HardwareService.IsAdmin ? "" : " (mode standard)");
+        Text = "Sentinel" + (HardwareService.IsAdmin ? "" : " (mode standard)");
         Size = new Size(1440, 920);
         MinimumSize = new Size(960, 620);
         StartPosition = FormStartPosition.CenterScreen;
@@ -93,7 +93,7 @@ public sealed class MainForm : Form
         try
         {
             if (argv.Contains("--updated"))
-                _alerts.Info("app.updated", "Mise à jour installée", $"Dragon Control Center est maintenant en version {Application.ProductVersion.Split('+')[0]}.");
+                _alerts.Info("app.updated", "Mise à jour installée", $"Sentinel est maintenant en version {Application.ProductVersion.Split('+')[0]}.");
             else if (argv.Contains("--update-failed"))
                 _alerts.Info("app.updated", "Mise à jour non installée", "Le fichier du logiciel n'a pas pu être remplacé. La version précédente a été gardée.");
             if (argv.Contains("--installed"))
@@ -101,7 +101,7 @@ public sealed class MainForm : Form
                 bool startup = argv.Contains("--startup");
                 string? err = Installer.Testing ? null : await Task.Run(() => Startup.Set(startup));
                 _alerts.Info("app.installed", "Installation terminée",
-                    err ?? "Dragon Control Center est installé dans Program Files. Vous pouvez supprimer le fichier téléchargé.");
+                    err ?? "Sentinel est installé dans Program Files. Vous pouvez supprimer le fichier téléchargé.");
                 SendInit();
             }
             await Task.Run(() => { Updater.CleanUp(); Installer.Refresh(); });
@@ -135,7 +135,7 @@ public sealed class MainForm : Form
         if (u.State == "available" && _updateAnnounced != u.Version)
         {
             _updateAnnounced = u.Version;
-            _alerts.Info("app.update", "Mise à jour disponible", $"La version {u.Version} est prête : ouvrez Dragon Control Center et cliquez sur « Mettre à jour ».");
+            _alerts.Info("app.update", "Mise à jour disponible", $"La version {u.Version} est prête : ouvrez Sentinel et cliquez sur « Mettre à jour ».");
 #if DEBUG
             if (Environment.GetCommandLineArgs().Contains("--auto-update"))
                 _ = _web.CoreWebView2?.ExecuteScriptAsync("document.querySelector('#updateBanner button').click()");
@@ -283,7 +283,7 @@ public sealed class MainForm : Form
             if (!_hintShown)
             {
                 _hintShown = true;
-                _tray.ShowBalloonTip(4000, "Dragon Control Center", "Toujours actif dans la barre des tâches. Clic droit sur l'icône pour quitter.", ToolTipIcon.Info);
+                _tray.ShowBalloonTip(4000, "Sentinel", "Toujours actif dans la barre des tâches. Clic droit sur l'icône pour quitter.", ToolTipIcon.Info);
             }
             return;
         }
@@ -353,7 +353,7 @@ public sealed class MainForm : Form
     void SetupTray()
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Ouvrir Dragon Control Center", null, (_, _) => ShowWindow()).Font = new Font(menu.Font, FontStyle.Bold);
+        menu.Items.Add("Ouvrir Sentinel", null, (_, _) => ShowWindow()).Font = new Font(menu.Font, FontStyle.Bold);
         menu.Items.Add("Voir les alertes", null, (_, _) => ShowWindow("alerts"));
         menu.Items.Add(new ToolStripSeparator());
         _miStartup.Click += (_, _) => ToggleStartup(!_miStartup.Checked);
@@ -379,7 +379,7 @@ public sealed class MainForm : Form
 
         _tray.ContextMenuStrip = menu;
         _tray.Icon = _icons["ok"];
-        _tray.Text = "Dragon Control Center — démarrage…";
+        _tray.Text = "Sentinel — démarrage…";
         _tray.Visible = true;
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowWindow(); };
         _tray.BalloonTipClicked += (_, _) => ShowWindow("alerts");
@@ -391,7 +391,7 @@ public sealed class MainForm : Form
         if (level != _trayLevel) { _tray.Icon = _icons.GetValueOrDefault(level, _icons["ok"]); _trayLevel = level; }
         string T(double? v) => v is double d ? $"{d:0}°C" : "—";
         var state = level switch { "critical" => "CRITIQUE", "warning" => "Attention", _ => "Normal" };
-        var text = $"Dragon Control Center\nCPU {T(s.Cpu?.Temp)} · GPU {T(s.Gpu?.Temp)}\nÉtat : {state}";
+        var text = $"Sentinel\nCPU {T(s.Cpu?.Temp)} · GPU {T(s.Gpu?.Temp)}\nÉtat : {state}";
         _tray.Text = text.Length > 127 ? text[..127] : text;
     }
 
@@ -420,7 +420,7 @@ public sealed class MainForm : Form
         try
         {
             _hw = await Task.Run(() => new HardwareService());
-            _alerts.Info("app.start", "Dragon Control Center démarré",
+            _alerts.Info("app.start", "Sentinel démarré",
                 HardwareService.IsAdmin ? "Surveillance active de tous les capteurs."
                                         : "Mode standard : relancez en administrateur pour les températures CPU et carte mère.");
             if (await Task.Run(Startup.RepairIfMoved))
@@ -475,7 +475,7 @@ public sealed class MainForm : Form
         catch (Exception ex)
         {
             if (!_quitting)
-                MessageBox.Show("Impossible de lire les capteurs :\n" + ex.Message, "Dragon Control Center", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Impossible de lire les capteurs :\n" + ex.Message, "Sentinel", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -631,7 +631,7 @@ public sealed class MainForm : Form
                     RelaunchAsAdmin();
                     break;
                 case "testNotification":
-                    _alerts.Info("test", "Test de notification", "Les notifications Dragon Control Center fonctionnent.", forceNotify: true);
+                    _alerts.Info("test", "Test de notification", "Les notifications Sentinel fonctionnent.", forceNotify: true);
                     break;
                 case "checkUpdate":
                     _ = _updater.CheckAsync(quiet: false, _cts.Token);

@@ -302,7 +302,7 @@ public sealed class PhoneServer : IDisposable
     readonly record struct Reply(int Status, string Type, byte[] Body, string Extra = "");
     static Reply JsonReply(int status, object o) => new(status, "application/json", JsonSerializer.SerializeToUtf8Bytes(o));
     static Reply Page(int status, string html) => new(status, "text/html; charset=utf-8", Encoding.UTF8.GetBytes(html));
-    static Reply ApkReply() => new(200, "application/vnd.android.package-archive", Apk, "Content-Disposition: attachment; filename=\"DragonControlCenter.apk\"\r\n");
+    static Reply ApkReply() => new(200, "application/vnd.android.package-archive", Apk, "Content-Disposition: attachment; filename=\"Sentinel.apk\"\r\n");
 
     Reply Handle(string method, string path, Dictionary<string, string> h, ReadOnlySpan<byte> body, string ip)
     {
@@ -322,7 +322,7 @@ public sealed class PhoneServer : IDisposable
             if (!ok) return Page(404, InstallPage("<p>Ce code n'est plus valable.</p><p class=m>Sur le PC, page « Téléphone », affichez un nouveau code puis scannez-le.</p>"));
             if (parts.Length > 3) return ApkReply();
             return Page(200, InstallPage($"""
-                <a class=b href="/i/{parts[2]}/DragonControlCenter.apk">Télécharger l'appli</a>
+                <a class=b href="/i/{parts[2]}/Sentinel.apk">Télécharger l'appli</a>
                 <ol><li>Ouvrez le fichier téléchargé.<li>Si Android le demande, autorisez le navigateur à installer des applis, puis revenez en arrière.<li>Touchez « Installer ».</ol>
                 <a class="b g" href="intent://pc?h={h.GetValueOrDefault("Host", "").Split(':')[0].Where(x => char.IsAsciiDigit(x) || x == '.').Aggregate("", (t, x) => t + x)}#Intent;scheme=dragoncc;package=fr.dragon.control;end">Appli installée : l'ouvrir</a>
                 """));
@@ -386,18 +386,18 @@ public sealed class PhoneServer : IDisposable
     }
 
     static string InstallPage(string content) => $$"""
-        <!DOCTYPE html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Dragon Control Center</title>
+        <!DOCTYPE html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sentinel</title>
         <style>body{margin:0;min-height:100vh;box-sizing:border-box;padding:40px 24px;background:#0b0d12;color:#e6e9ef;font:17px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;text-align:center}
         img{width:130px}h1{font-size:23px;margin:14px 0 26px}.b{display:block;box-sizing:border-box;width:100%;max-width:360px;background:#ff5a36;color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:15px}
         .g{background:#171c26;border:1px solid #232a37}ol{max-width:330px;text-align:left;color:#aab3c5;padding-left:22px;margin:24px 0}li{margin:8px 0}.m{color:#8a93a6}</style>
-        <img alt="" src="data:image/png;base64,{{Convert.ToBase64String(Resource("dragon.png"))}}"><h1>Dragon Control Center</h1>{{content}}</html>
+        <img alt="" src="data:image/png;base64,{{Convert.ToBase64String(Resource("dragon.png"))}}"><h1>Sentinel</h1>{{content}}</html>
         """;
 }
 
 /// <summary>Autorisation dans le pare-feu Windows : ce logiciel, ce port, et seulement les appareils du réseau local.</summary>
 static class Firewall
 {
-    const string Rule = "Dragon Control Center - telephone";
+    const string Rule = "Sentinel - telephone", OldRule = "Dragon Control Center - telephone";
 
     public static bool Allow()
     {
@@ -408,7 +408,7 @@ static class Firewall
         return Add("TCP") & Add("UDP");
     }
 
-    public static void Remove() { if (HardwareService.IsAdmin) Netsh("delete", "rule", "name=" + Rule); }
+    public static void Remove() { if (HardwareService.IsAdmin) foreach (var r in new[] { Rule, OldRule }) Netsh("delete", "rule", "name=" + r); }
 
     static bool Netsh(params string[] args)
     {

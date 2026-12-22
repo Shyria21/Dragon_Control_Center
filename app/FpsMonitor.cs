@@ -71,7 +71,7 @@ sealed class FpsMonitor : IDisposable
     readonly Dictionary<int, string> _names = new();
 
     /// <summary>
-    /// À appeler une fois par seconde : FPS du jeu au premier plan. Si c'est Dragon Control Center qui est
+    /// À appeler une fois par seconde : FPS du jeu au premier plan. Si c'est Sentinel qui est
     /// au premier plan (fenêtre complète ouverte par-dessus le jeu), on garde le dernier jeu mesuré tant qu'il tourne.
     /// Renvoie null s'il n'y a pas de jeu.
     /// </summary>

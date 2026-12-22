@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Dragon Control Center</title>
+<title>Sentinel</title>
 <style>
   :root,[data-theme=braise]{
     --bg:#0b0d12; --panel:#12161e; --panel2:#171c26; --line:#232a37;
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div id="stage" class="port">
-  <div class="hd"><img class="logo clair" alt="" src="clair.png"><img class="logo fonce" alt="" src="fonce.png"><b>Dragon Control Center</b>
+  <div class="hd"><img class="logo clair" alt="" src="clair.png"><img class="logo fonce" alt="" src="fonce.png"><b>Sentinel</b>
     <a href="app:pcs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 13a10 10 0 0 1 13 0M9 16.6a5 5 0 0 1 6 0M12 20h.01"/></svg><span id="pc"></span></a><b class="num" id="clock"></b></div>
   <div class="cols">
     <div class="card"><h2>Processeur <span>CPU</span></h2><div class="model" id="cpuName"></div>
@@ -147,7 +147,7 @@ function render(d){
 }
 
 const RETRY = '<a class="btn" style="display:inline-block" href="app:retry">Réessayer</a>', CANCEL = '<a class="btn" style="display:inline-block" href="app:cancel">Annuler</a>';
-const SEARCH = "Le téléphone doit être sur le Wi-Fi de la même box que le PC, et l'affichage sur téléphone activé dans Dragon Control Center.";
+const SEARCH = "Le téléphone doit être sur le Wi-Fi de la même box que le PC, et l'affichage sur téléphone activé dans Sentinel.";
 const MSG = {
   nowifi: () => ['PC introuvable', "Connectez le téléphone au Wi-Fi de la maison. L'affichage revient tout seul."],
   lost: m => ['PC introuvable', `${esc(m.pc)} est éteint, ou le téléphone n'est pas sur le Wi-Fi de la maison. L'affichage revient tout seul.`, '<a class="btn" style="display:inline-block" href="app:pcs">Autres PC</a>'],

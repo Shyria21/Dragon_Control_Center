@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app">Dragon Control</string>
+    <string name="app">Sentinel</string>
     <color name="fond">#0B0D12</color>
     <style name="Dragon" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/fond</item>

@@ -1,4 +1,6 @@
-# Dragon Control Center
+# Sentinel
+
+Anciennement « Dragon Control Center » (jusqu'à la version 1.5). Le fichier `DragonControlCenter.exe`, son dossier et celui des réglages gardent l'ancien nom, pour que les PC déjà installés continuent à se mettre à jour.
 
 Surveillance du PC (températures, charges, ventilateurs, disques, réseau) avec icône dans la barre des tâches et notifications Windows.
 

@@ -55,7 +55,7 @@ public sealed class OverlayForm : Form
         BackColor = Bg;
         DoubleBuffered = true;
         AutoScaleMode = AutoScaleMode.None;
-        Text = "Dragon Control Center — mini-fenêtre";
+        Text = "Sentinel — mini-fenêtre";
     }
 
     protected override bool ShowWithoutActivation => true;
@@ -224,7 +224,7 @@ public sealed class OverlayForm : Form
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.DrawImage(IconFactory.Logo, pad - 1 * sc, y - 2 * sc, logo, logo);
         g.InterpolationMode = oldInterp;
-        using (var b = new SolidBrush(Acc)) g.DrawString("DRAGON", fTitle, b, pad + logo + 3 * sc, y);
+        using (var b = new SolidBrush(Acc)) g.DrawString("SENTINEL", fTitle, b, pad + logo + 3 * sc, y);
         var clock = DateTime.Now.ToString("HH:mm", Fr);
         var csz = g.MeasureString(clock, fTitle);
         g.DrawString(clock, fTitle, bDim, right - csz.Width, y);
