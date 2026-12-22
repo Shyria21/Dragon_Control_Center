@@ -33,6 +33,9 @@ public sealed class Settings
     public double OverlayScale = 1.4;          // taille de la mini-fenêtre (1 = petite)
     public string CoolerName = ""; // nom du watercooling affiché sous le processeur (propre à chaque PC)
 
+    // Design de la fenêtre : braise, braise-plus, carbone, jour, mosaique, console
+    public string Theme = "braise";
+
     // Démarrage
     public bool StartHidden = true;
 

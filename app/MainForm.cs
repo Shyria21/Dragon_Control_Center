@@ -49,7 +49,7 @@ public sealed class MainForm : Form
         Size = new Size(1440, 920);
         MinimumSize = new Size(960, 620);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(11, 13, 18);
+        BackColor = ThemeBack(_cfg.Theme);
         try { Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!); } catch { }
         Controls.Add(_web);
 
@@ -443,6 +443,15 @@ public sealed class MainForm : Form
 
     static WebView2 NewWebView() => new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(11, 13, 18) };
 
+    /// <summary>Couleur de fond de chaque design (la même que --bg dans index.html).</summary>
+    static readonly Dictionary<string, Color> ThemeBacks = new()
+    {
+        ["braise"] = Color.FromArgb(11, 13, 18), ["braise-plus"] = Color.FromArgb(10, 11, 15), ["carbone"] = Color.FromArgb(15, 15, 15),
+        ["jour"] = Color.FromArgb(238, 241, 246), ["mosaique"] = Color.FromArgb(15, 16, 20), ["console"] = Color.FromArgb(12, 16, 19),
+    };
+    static string ThemeId(string? theme) => theme != null && ThemeBacks.ContainsKey(theme) ? theme : "braise";
+    static Color ThemeBack(string? theme) => ThemeBacks[ThemeId(theme)];
+
     async void InitWeb()
     {
         if (_webInit) return;
@@ -464,6 +473,7 @@ public sealed class MainForm : Form
             var env = await CoreWebView2Environment.CreateAsync(null, webDir, options);
             await web.EnsureCoreWebView2Async(env).WaitAsync(TimeSpan.FromSeconds(30));
             if (web != _web || _quitting) return;
+            web.DefaultBackgroundColor = BackColor;
             var ws = web.CoreWebView2.Settings;
             ws.AreDefaultContextMenusEnabled = false;
             ws.IsStatusBarEnabled = false;
@@ -481,7 +491,8 @@ public sealed class MainForm : Form
                     or CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
                     BeginInvoke(() => RestartWeb(web, e.ProcessFailedKind.ToString()));
             };
-            web.CoreWebView2.NavigateToString(ReadResource("index.html"));
+            web.CoreWebView2.NavigateToString(ReadResource("index.html")
+                .Replace("<html lang=\"fr\">", $"<html lang=\"fr\" data-theme=\"{ThemeId(_cfg.Theme)}\">")); // bon design dès la première image
         }
         catch (Exception ex) { RestartWeb(web, ex.Message); }
     }
@@ -516,7 +527,7 @@ public sealed class MainForm : Form
         _webError = new Label
         {
             Dock = DockStyle.Fill,
-            ForeColor = Color.FromArgb(230, 233, 239),
+            ForeColor = BackColor.GetBrightness() > .5f ? Color.FromArgb(26, 32, 48) : Color.FromArgb(230, 233, 239),
             Font = new Font("Segoe UI", 12),
             TextAlign = ContentAlignment.MiddleCenter,
             Cursor = Cursors.Hand,
@@ -560,6 +571,7 @@ public sealed class MainForm : Form
                     var old = _cfg;
                     _cfg = root.GetProperty("data").Deserialize<Settings>(Json.Options) ?? _cfg;
                     _cfg.Save();
+                    BackColor = ThemeBack(_cfg.Theme);
                     if (old.OverlayHotkeyMods != _cfg.OverlayHotkeyMods || old.OverlayHotkeyKey != _cfg.OverlayHotkeyKey)
                         RegisterOverlayHotkey(notifyOnFailure: true);
                     if (_overlay.Visible) _overlay.UpdateData(_last, _cfg);

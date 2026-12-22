@@ -5,11 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dragon Control Center</title>
 <style>
-  :root{
+  :root,[data-theme=braise]{
     --bg:#0b0d12; --panel:#12161e; --panel2:#171c26; --line:#232a37;
     --txt:#e6e9ef; --mut:#8a93a6; --dim:#5b6476;
     --acc:#ff5a36; --acc2:#ff9a3c;
-    --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#4cc3ff;
+    --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#4cc3ff; --fps:#b58cff; --ink:#fff;
+  }
+  [data-theme=braise-plus]{
+    --bg:#0a0b0f; --panel:#13161d; --panel2:#1a1e27; --line:#262c38; --txt:#eceef3; --mut:#8f98aa; --dim:#6b7486;
+    --acc:#ff5a36; --acc2:#ffa13c; --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#4cc3ff; --fps:#b58cff; --ink:#fff;
+  }
+  [data-theme=carbone]{
+    --bg:#0f0f0f; --panel:#191919; --panel2:#222; --line:#333; --txt:#f2f2f2; --mut:#9a9a9a; --dim:#777;
+    --acc:#f2f2f2; --acc2:#9d9d9d; --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#b8b8b8; --fps:#7a7a7a; --ink:#111;
+  }
+  [data-theme=jour]{
+    --bg:#eef1f6; --panel:#fff; --panel2:#f2f4f9; --line:#d5dbe6; --txt:#1a2030; --mut:#5c667c; --dim:#7a8498;
+    --acc:#e04a24; --acc2:#f2873a; --ok:#128a5a; --warn:#b36b00; --hot:#cf2334; --cool:#1484c4; --fps:#7a4fd0; --ink:#fff;
+  }
+  [data-theme=mosaique]{
+    --bg:#0f1014; --panel:#1a1c23; --panel2:rgba(255,255,255,.09); --line:rgba(255,255,255,.16); --txt:#fff; --mut:#c9ccd6; --dim:#a3a7b4;
+    --acc:#ff7a4d; --acc2:#ffb27a; --ok:#3ddc97; --warn:#ffc145; --hot:#ff6b78; --cool:#6bd0ff; --fps:#c9a4ff; --ink:#2a0d02;
+  }
+  [data-theme=console]{
+    --bg:#0c1013; --panel:#12181c; --panel2:#192126; --line:#253037; --txt:#e7eef0; --mut:#8b9ba1; --dim:#6b7d84;
+    --acc:#a78bfa; --acc2:#d0c0ff; --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#4db8ff; --fps:#ff9ecb; --ink:#160a33;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -25,7 +45,7 @@
   .brand small{display:block;color:var(--mut);font-size:14px;white-space:nowrap}
   .nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--mut);cursor:pointer}
   .nav a:hover{background:var(--panel2);color:var(--txt)}
-  .nav a.on{background:linear-gradient(90deg,rgba(255,90,54,.18),transparent);color:var(--txt);box-shadow:inset 2px 0 var(--acc)}
+  .nav a.on{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 18%,transparent),transparent);color:var(--txt);box-shadow:inset 2px 0 var(--acc)}
   .nav i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
   .nav a.on i{background:var(--acc)}
   .nav .badge{margin-left:auto;background:var(--hot);color:#fff;font-size:10px;font-weight:700;border-radius:99px;padding:1px 7px}
@@ -52,11 +72,11 @@
   .pill b{color:var(--txt);font-weight:600}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
 
-  .banner{display:flex;align-items:center;gap:14px;background:rgba(255,193,69,.08);border:1px solid rgba(255,193,69,.35);border-radius:12px;padding:12px 16px;font-size:13px}
+  .banner{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:12px;padding:12px 16px;font-size:13px}
   .banner b{display:block}
   .banner span{color:var(--mut)}
   .banner div{flex:1}
-  .btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn{background:var(--acc);color:var(--ink);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
   .btn:hover{filter:brightness(1.1)}
   .btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
 
@@ -101,9 +121,9 @@
   td{padding:8px 8px 8px 0;border-top:1px solid var(--line)}
   td.r,th.r{text-align:right;padding-right:0}
   td.m{color:var(--mut)}
-  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(61,220,151,.12);color:var(--ok)}
-  .tag.w{background:rgba(255,193,69,.12);color:var(--warn)}
-  .tag.h{background:rgba(255,77,94,.12);color:var(--hot)}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+  .tag.w{background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn)}
+  .tag.h{background:color-mix(in srgb,var(--hot) 12%,transparent);color:var(--hot)}
   .empty{color:var(--dim);font-size:12.5px;padding:6px 0}
   .gstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .gstats .stat b{font-size:24px}
@@ -111,12 +131,12 @@
   .ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
   .ghead h3{margin:2px 0 0;font-size:18px;font-weight:600}
   .ghead .when{color:var(--mut);font-size:12.5px;text-align:right}
-  .live{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,90,54,.15);color:var(--acc);margin-left:8px;vertical-align:3px}
-  .note{background:rgba(255,193,69,.08);border-left:3px solid var(--warn);padding:7px 11px;font-size:12.5px}
-  .note.ok{background:rgba(61,220,151,.07);border-left-color:var(--ok)}
+  .live{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc);margin-left:8px;vertical-align:3px}
+  .note{background:color-mix(in srgb,var(--warn) 8%,transparent);border-left:3px solid var(--warn);padding:7px 11px;font-size:12.5px}
+  .note.ok{background:color-mix(in srgb,var(--ok) 7%,transparent);border-left-color:var(--ok)}
   #gameList tr{cursor:pointer}
   #gameList tr:hover td{background:var(--panel2)}
-  #gameList tr.sel td{color:var(--txt);background:rgba(255,90,54,.08)}
+  #gameList tr.sel td{color:var(--txt);background:color-mix(in srgb,var(--acc) 8%,transparent)}
   #gameChart{height:170px}
   .ramnote{font-size:12px;color:var(--mut);margin-top:6px}
   .ramnote b{color:var(--txt);font-weight:600}
@@ -161,10 +181,105 @@
   .switch span{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:.2s}
   .switch span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
   .switch input:checked+span{background:var(--acc)}
-  .switch input:checked+span:before{transform:translateX(16px)}
+  .switch input:checked+span:before{background:var(--ink);transform:translateX(16px)}
   .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .saved{color:var(--ok);font-size:12.5px;opacity:0;transition:opacity .3s}
   .saved.on{opacity:1}
+  /* ---------- Designs (Paramètres → Apparence) ---------- */
+  [data-page=overview]{display:flex;flex-direction:column;gap:16px}
+  .sub{display:contents}.sub+.sub h2{margin-top:4px}
+  .kpis,.nav .ni{display:none}
+  #psu .num{white-space:nowrap}
+  .gauge.num1{flex:1;width:auto;display:flex;flex-direction:column;justify-content:center}
+  .gauge.num1 b{font-size:52px;font-weight:300;line-height:1;white-space:nowrap}
+  .gauge.num1 b em{font-style:normal;font-size:20px;color:var(--mut);margin-left:3px;letter-spacing:0}
+  .gauge.num1 small{color:var(--mut);font-size:12px;margin:4px 0 9px}
+  .gauge.num1 .line{height:3px;background:var(--line);overflow:hidden}
+  .gauge.num1 .line div{height:100%;transition:width .6s,background .6s}
+
+  .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+  .theme{background:none;border:0;padding:0;font:inherit;font-size:13px;color:inherit;text-align:left;cursor:pointer}
+  .theme .mini{display:grid;grid-template-columns:22% 1fr 1fr;grid-template-rows:1fr 26px;gap:5px;height:104px;padding:6px;background:var(--bg);border-radius:9px;outline:1px solid var(--line);outline-offset:0}
+  .theme .mini>span{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px;display:flex;flex-direction:column;gap:5px;justify-content:center;min-width:0}
+  .theme .mini>span:first-child{grid-row:1/3;justify-content:flex-start}
+  .theme .mini>span:last-child{grid-column:2/4;padding:4px 6px}
+  .theme .mini s{height:4px;border-radius:9px;background:var(--dim);display:block}
+  .theme .mini u{color:var(--txt);text-decoration:none;font-weight:600;font-size:15px;line-height:1}
+
+  :root:is([data-theme=braise-plus],[data-theme=mosaique],[data-theme=console]){
+    .k-mem{display:contents}
+    .sub{display:flex;flex-direction:column;gap:14px;min-width:0;grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+    .sub+.sub h2{margin-top:0}
+    .k-mobo h2{white-space:nowrap}.k-mobo h2 span{min-width:0}
+    @media(min-width:901px){
+      .ov{grid-template-columns:repeat(12,minmax(0,1fr))}
+      .k-cpu{grid-area:cpu}.k-gpu{grid-area:gpu}.s-mem{grid-area:mem}.s-mobo{grid-area:mobo}.s-psu{grid-area:psu}.k-chart{grid-area:chart}.k-al{grid-area:al}.k-sto{grid-area:sto}.k-fan{grid-area:fan}.k-net{grid-area:net}
+    }
+  }
+  :root[data-theme=braise-plus]{
+    @media(min-width:1301px){.ov{grid-template-areas:"cpu cpu cpu cpu gpu gpu gpu gpu mem mem mem mem" "cpu cpu cpu cpu gpu gpu gpu gpu psu psu psu psu" "chart chart chart chart chart chart chart chart al al al al" "mobo mobo mobo sto sto sto sto sto sto fan fan fan" "net net net net net net net net net net net net"}}
+    @media(min-width:901px) and (max-width:1300px){.ov{grid-template-areas:"cpu cpu cpu cpu cpu cpu gpu gpu gpu gpu gpu gpu" "mem mem mem mem mem mem psu psu psu psu psu psu" "chart chart chart chart chart chart chart chart chart chart chart chart" "al al al al al al mobo mobo mobo mobo mobo mobo" "sto sto sto sto sto sto sto sto sto sto sto sto" "fan fan fan fan fan fan net net net net net net"}}
+    .card,.sub{border-radius:16px}
+    .k-cpu{border-top:3px solid var(--acc);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 10%,transparent),transparent 190px),var(--panel)}
+    .k-gpu{border-top:3px solid var(--cool);background:linear-gradient(180deg,color-mix(in srgb,var(--cool) 9%,transparent),transparent 190px),var(--panel)}
+    .gauge{width:142px;height:auto;aspect-ratio:1}.gauge .lbl b{font-size:30px}.model{font-size:17px}
+    .nav a.on{background:var(--acc);color:#fff;box-shadow:none;font-weight:600}.nav a.on i{background:#fff}
+    .k-net .stats{grid-template-columns:repeat(4,1fr)!important}
+    @media(max-width:1300px){.k-net .stats{grid-template-columns:1fr 1fr!important}}
+  }
+  :root[data-theme=carbone]{
+    .card,.pill,.modal .box,.banner{border-radius:7px}.stat,.alert,.field,.nav a,.btn,.search,.tag{border-radius:5px}
+    .gauges{gap:22px}
+  }
+  :root[data-theme=jour]{
+    .card,.modal .box{border-radius:16px}.stat,.alert,.field{border-radius:10px}
+    .modal{background:rgba(26,32,48,.4)}
+    .bar .t,.core .b{background:#e6eaf2}
+  }
+  :root[data-theme=mosaique]{
+    @media(min-width:1301px){.ov{grid-template-areas:"cpu cpu cpu cpu cpu gpu gpu gpu gpu mem mem mem" "cpu cpu cpu cpu cpu gpu gpu gpu gpu al al al" "chart chart chart chart chart chart psu psu psu fan fan fan" "sto sto sto sto sto sto mobo mobo mobo net net net"}}
+    @media(min-width:901px) and (max-width:1300px){.ov{grid-template-areas:"cpu cpu cpu cpu cpu cpu gpu gpu gpu gpu gpu gpu" "mem mem mem mem mem mem psu psu psu psu psu psu" "chart chart chart chart chart chart chart chart chart chart chart chart" "al al al al al al mobo mobo mobo mobo mobo mobo" "sto sto sto sto sto sto sto sto sto sto sto sto" "fan fan fan fan fan fan net net net net net net"}}
+    .grid,[data-page=overview]{gap:14px}
+    .card,.sub{border-radius:26px}.card:not(.livegame),.sub,.pill,aside{border:0}
+    .stat,.alert,.field,.search,.creator{border-radius:16px}.btn{border-radius:99px}
+    aside{background:transparent}.nav a{border-radius:99px;padding:10px 14px}
+    .nav a.on{background:#fff;color:#14161c;box-shadow:none;font-weight:600}
+    .k-cpu{background:#57200f}.k-gpu{background:#0d3a52}.s-mem{background:#3a2468}.k-al{background:#17432f}.s-psu{background:#4a3a0c}
+    .k-fan{background:#0f4347}.k-chart{background:#1c1f28}.k-sto{background:#232734}.s-mobo{background:#4a1c38}.k-net{background:#1d3260}
+    .card h2{text-transform:none;letter-spacing:0;font-size:16px;color:var(--txt)}.card h2 span{font-size:12px;color:var(--mut)}
+    .card h2 .tag{color:var(--ok)}.card h2 .tag.w{color:var(--warn)}
+    .model{color:var(--mut);font-size:13px;font-weight:400;margin-top:-10px}
+    .gauges{gap:22px}.gauge.num1{height:132px}.gauge.num1 b{font-size:clamp(44px,5vw,74px);font-weight:600;letter-spacing:-2px}
+    .gauge.num1 b em{font-size:24px}.gauge.num1 small{font-size:13px}.gauge.num1 .line{height:6px;border-radius:9px}
+    .modal .box{background:#22252f;border-radius:22px}
+    @media(min-width:1301px){.k-al{contain:size;min-height:200px}.k-al .alerts{overflow-y:auto}.k-al .alert{flex:none}}
+  }
+  :root[data-theme=console]{
+    @media(min-width:1301px){.ov{grid-template-areas:"cpu cpu cpu gpu gpu gpu mem mem mem psu psu psu" "chart chart chart chart chart chart al al al mobo mobo mobo" "sto sto sto sto sto sto fan fan fan net net net"}}
+    @media(min-width:901px) and (max-width:1300px){.ov{grid-template-areas:"cpu cpu cpu cpu cpu cpu gpu gpu gpu gpu gpu gpu" "mem mem mem mem mem mem psu psu psu psu psu psu" "chart chart chart chart chart chart chart chart chart chart chart chart" "al al al al al al mobo mobo mobo mobo mobo mobo" "sto sto sto sto sto sto sto sto sto sto sto sto" "fan fan fan fan fan fan net net net net net net"}}
+    .grid,[data-page=overview]{gap:12px}main{gap:12px;padding:16px 18px}
+    .card,.sub{border-radius:8px;padding:12px 14px;gap:10px}.stat,.alert,.field,.search,.btn{border-radius:5px}.core .b{height:38px}
+    .ov .gauges{display:none}.ov .stat{padding:6px 7px}.ov .stat b{font-size:13px}.ov .stat b em{font-size:10px}
+    td{padding:6px 6px 6px 0}#chart{height:165px}
+    .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+    @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+    .kpi small{display:block;color:var(--mut);font-size:12px}.kpi b{display:block;font-size:38px;font-weight:600;line-height:1.15;white-space:nowrap}
+    .kpi em{font-style:normal;font-size:14px;color:var(--mut);margin-left:4px;font-weight:400}
+    .kpi span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .kpi svg{display:block;width:100%;height:28px;margin-top:6px}.kpi .kl{height:5px;background:var(--panel2);margin:18px 0 11px}.kpi .kl div{height:100%}
+    @media(min-width:901px){
+      .app{grid-template-columns:104px minmax(0,1fr)}aside{padding:16px 8px;align-items:center}
+      .brand{padding:0 0 14px}.brand .logo{width:62px;height:62px}.brand>div{display:none}
+      .nav{display:flex;flex-direction:column;gap:6px;width:100%}
+      .nav a{flex-direction:column;gap:5px;font-size:11px;text-align:center;padding:10px 4px;line-height:1.2;position:relative;border-radius:4px}
+      .nav a.on{background:var(--panel2);box-shadow:inset 3px 0 var(--acc)}
+      .nav i{display:none}.nav .ni{display:block;width:22px;height:22px}.nav .badge{position:absolute;top:4px;right:14px}
+      .side-foot{padding:10px 2px;font-size:10.5px;text-align:center;width:100%}.side-foot>div:first-child{display:none}
+      .side-foot .row{flex-direction:column;margin-top:6px}.about-link{justify-content:center;font-size:11.5px;white-space:nowrap}
+      @media(max-height:760px){.side-foot .row:not(:last-of-type){display:none}}
+    }
+  }
   [hidden]{display:none!important}
 </style>
 </head>
@@ -176,11 +291,11 @@
       <div><b>DRAGON</b><small>Control Center</small></div>
     </div>
     <nav class="nav" id="nav">
-      <a data-view="overview" class="on"><i></i>Vue d'ensemble</a>
-      <a data-view="sensors"><i></i>Tous les capteurs</a>
-      <a data-view="games"><i></i>Parties</a>
-      <a data-view="alerts"><i></i>Alertes<span class="badge" id="badge" hidden></span></a>
-      <a data-view="settings"><i></i>Paramètres</a>
+      <a data-view="overview" class="on"><i></i><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>Vue d'ensemble</a>
+      <a data-view="sensors"><i></i><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg>Tous les capteurs</a>
+      <a data-view="games"><i></i><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4 4 0 0 1 4 5l-1 4a2 2 0 0 1-4 0l-1-2H9l-1 2a2 2 0 0 1-4 0l-1-4a4 4 0 0 1 4-5zM8 11v2M7 12h2M16 12h.01"/></svg>Parties</a>
+      <a data-view="alerts"><i></i><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Alertes<span class="badge" id="badge" hidden></span></a>
+      <a data-view="settings"><i></i><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h8M16 17h4M14 5v4M6 10v4M12 15v4"/></svg>Paramètres</a>
     </nav>
     <div class="side-foot">
       <div>Système</div>
@@ -211,10 +326,12 @@
     <div id="banner" hidden></div>
 
     <!-- ============ VUE D'ENSEMBLE ============ -->
-    <section class="grid" data-page="overview">
+    <section data-page="overview">
       <div class="card c12 livegame" id="liveGame" hidden title="Ouvrir le rapport de la partie"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid ov">
 
-      <div class="card c4">
+      <div class="card c4 k-cpu">
         <h2>Processeur <span>CPU</span></h2>
         <div class="model" id="cpuName">—</div>
         <div class="gauges">
@@ -233,7 +350,7 @@
         </div>
       </div>
 
-      <div class="card c4">
+      <div class="card c4 k-gpu">
         <h2>Carte graphique <span>GPU</span></h2>
         <div class="model" id="gpuName">—</div>
         <div class="gauges">
@@ -249,7 +366,8 @@
         <div id="gpuFans" class="alerts"></div>
       </div>
 
-      <div class="card c4">
+      <div class="card c4 k-mem">
+        <div class="sub s-mem">
         <h2>Mémoire <span>RAM</span></h2>
         <div class="bar" id="ram"></div>
         <div class="stats">
@@ -257,30 +375,35 @@
           <div class="stat"><small>Libre</small><b class="num" id="ramFree">—</b></div>
           <div class="stat"><small>Température</small><b class="num" id="ramT">—</b></div>
         </div>
-        <h2 style="margin-top:4px">Carte mère <span id="boardName"></span></h2>
+        </div>
+        <div class="sub s-mobo k-mobo">
+        <h2>Carte mère <span id="boardName"></span></h2>
         <table><tbody id="mobo"></tbody></table>
-        <h2 style="margin-top:4px">Alimentation <span id="psuState"></span></h2>
+        </div>
+        <div class="sub s-psu">
+        <h2>Alimentation <span id="psuState"></span></h2>
         <table><tbody id="psu"></tbody></table>
+        </div>
       </div>
 
-      <div class="card c8">
+      <div class="card c8 k-chart">
         <h2>Historique des températures et FPS <span>2 dernières minutes</span></h2>
         <div class="legend">
           <span><i style="background:var(--acc)"></i>CPU</span>
           <span><i style="background:var(--cool)"></i>GPU</span>
           <span><i style="background:var(--ok)"></i>SSD</span>
           <span><i style="background:var(--warn)"></i>VRM</span>
-          <span><i style="background:#b58cff"></i>FPS (échelle de droite)</span>
+          <span><i style="background:var(--fps)"></i>FPS (échelle de droite)</span>
         </div>
         <canvas id="chart"></canvas>
       </div>
 
-      <div class="card c4">
+      <div class="card c4 k-al">
         <h2>Alertes <span id="alertSummary"></span></h2>
         <div class="alerts" id="overviewAlerts"></div>
       </div>
 
-      <div class="card c6">
+      <div class="card c6 k-sto">
         <h2>Stockage</h2>
         <table>
           <thead><tr><th>Lecteur</th><th>Utilisation</th><th class="r">Libre</th></tr></thead>
@@ -292,12 +415,12 @@
         </table>
       </div>
 
-      <div class="card c3">
+      <div class="card c3 k-fan">
         <h2>Ventilateurs</h2>
         <table><tbody id="fans"></tbody></table>
       </div>
 
-      <div class="card c3">
+      <div class="card c3 k-net">
         <h2>Réseau <span id="netName"></span></h2>
         <div class="stats" style="grid-template-columns:1fr 1fr">
           <div class="stat"><small>↓ Réception</small><b class="num" id="netDown">—</b></div>
@@ -305,6 +428,7 @@
           <div class="stat"><small>Ping Internet</small><b class="num" id="ping">—</b></div>
           <div class="stat"><small>IP locale</small><b class="num" id="ip" style="font-size:13px">—</b></div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -337,6 +461,10 @@
 
     <!-- ============ PARAMÈTRES ============ -->
     <section class="grid" data-page="settings" hidden>
+      <div class="card c12">
+        <h2>Apparence <span>changement immédiat, enregistré sur ce PC</span></h2>
+        <div class="themes" id="themes"></div>
+      </div>
       <div class="card c12">
         <h2>Seuils d'alerte</h2>
         <div class="form" id="thresholds"></div>
@@ -474,22 +602,87 @@ function show(v){
 document.querySelectorAll('#nav a').forEach(a => a.onclick = () => show(a.dataset.view));
 
 /* ---------- Jauges ---------- */
-const R = 50, C = 2*Math.PI*R, ARC = .75;
-document.querySelectorAll('.gauge').forEach(g => {
-  g.innerHTML = `<svg viewBox="0 0 120 120">
-    <circle class="track" cx="60" cy="60" r="${R}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*ARC} ${C}"/>
-    <circle class="val" cx="60" cy="60" r="${R}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*ARC} ${C}" stroke-dashoffset="${C*ARC}"/>
+const R = 50, C = 2*Math.PI*R;
+let gaugeType = 'arc';
+function buildGauges(type){                 // arc (compteur ouvert), ring (cercle complet), num (grands chiffres)
+  gaugeType = type;
+  const len = type === 'ring' ? C : C*.75;
+  document.querySelectorAll('.gauge').forEach(g => {
+    g.classList.toggle('num1', type === 'num');
+    g.innerHTML = type === 'num'
+      ? `<b class="num">—</b><small>${g.dataset.sub}</small><div class="line"><div style="width:0"></div></div>`
+      : `<svg viewBox="0 0 120 120"${type === 'ring' ? ' style="transform:rotate(-90deg)"' : ''}>
+    <circle class="track" cx="60" cy="60" r="${R}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${len} ${C}"/>
+    <circle class="val" cx="60" cy="60" r="${R}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${len} ${C}" stroke-dashoffset="${len}"/>
   </svg><div class="lbl"><b class="num">—</b><small>${g.dataset.sub}</small></div>`;
-});
+  });
+}
+buildGauges('arc');
 function setGauge(id, v, warn, crit){
-  const g = document.querySelector(`.gauge[data-id="${id}"]`), max = +g.dataset.max, c = g.querySelector('.val');
-  c.style.strokeDashoffset = C*ARC*(1 - clamp((v ?? 0)/max, 0, 1));
-  c.style.stroke = g.dataset.unit === '°C' ? heat(v, warn, crit) : 'var(--acc)';
-  g.querySelector('b').textContent = v == null ? '—' : Math.round(v) + g.dataset.unit;
+  const g = document.querySelector(`.gauge[data-id="${id}"]`), p = clamp((v ?? 0)/+g.dataset.max, 0, 1), unit = g.dataset.unit;
+  const col = unit === '°C' ? heat(v, warn, crit) : 'var(--acc)';
+  if (gaugeType === 'num') {
+    g.querySelector('b').innerHTML = v == null ? '—' : `${Math.round(v)}<em>${unit}</em>`;
+    const l = g.querySelector('.line div'); l.style.width = p*100 + '%'; l.style.background = col;
+    return;
+  }
+  const c = g.querySelector('.val');
+  c.style.strokeDashoffset = (gaugeType === 'ring' ? C : C*.75)*(1 - p);
+  c.style.stroke = v == null ? 'transparent' : col;
+  g.querySelector('b').textContent = v == null ? '—' : Math.round(v) + unit;
 }
 const bar = (label, val, pct, color) => `<div class="top"><span>${label}</span><b class="num">${val}</b></div>
   <div class="t"><div style="width:${clamp(pct ?? 0, 0, 100)}%;background:${color || 'linear-gradient(90deg,var(--acc),var(--acc2))'}"></div></div>`;
 const fanIcon = rpm => `<svg class="fan" viewBox="0 0 24 24" style="${rpm ? `animation-duration:${Math.max(.15, 600/rpm)}s` : 'animation:none;opacity:.35'}"><path fill="var(--cool)" d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm.5-9C17 2 17 7.5 13 10l-1 .2V2.4l.5-.4ZM22 12.5c0 4.5-5.5 4.5-8 .5l-.2-1h7.8l.4.5ZM11.5 22C7 22 7 16.5 11 14l1-.2v7.8l-.5.4ZM2 11.5C2 7 7.5 7 10 11l.2 1H2.4l-.4-.5Z"/></svg>`;
+
+/* ---------- Designs ---------- */
+const THEMES = [['braise', 'Braise', 'arc'], ['braise-plus', 'Braise Plus', 'arc'], ['carbone', 'Carbone', 'num'],
+                ['jour', 'Jour', 'ring'], ['mosaique', 'Mosaïque', 'num'], ['console', 'Console', 'arc']];
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+let theme = '';
+function setTheme(id){
+  const t = THEMES.find(x => x[0] === id) || THEMES[0];
+  if (t[0] === theme) return;
+  theme = document.documentElement.dataset.theme = t[0];
+  buildGauges(t[2]);
+  document.querySelectorAll('.theme').forEach(b => {
+    const on = b.dataset.id === theme;
+    b.setAttribute('aria-pressed', on);
+    b.querySelector('.mini').style.outline = on ? '3px solid ' + cssVar('acc') : '';
+    b.querySelector('.name').textContent = b.title + (on ? ' ✓' : '');
+    b.querySelector('.name').style.fontWeight = on ? 600 : 400;
+  });
+  $('liveGame').dataset.id = '';             // la petite courbe de la partie est redessinée avec les nouvelles couleurs
+  if (last) render(last);
+  if (view === 'games') drawGame();
+}
+const MINI = {braise:['var(--panel)', 'var(--panel)'], mosaique:['#57200f', '#0d3a52']};
+$('themes').innerHTML = THEMES.map(([id, name]) => { const [c1, c2] = MINI[id] || MINI.braise;
+  return `<button class="theme" data-id="${id}" title="${name}"><div class="mini" data-theme="${id}">
+    <span><s style="background:var(--acc)"></s><s></s><s></s></span>
+    <span style="background:${c1}"><u>48°</u><s style="background:var(--ok);width:60%"></s></span><span style="background:${c2}"><u>58°</u><s style="background:var(--cool);width:75%"></s></span>
+    <span><s style="background:linear-gradient(90deg,var(--acc),var(--acc2));width:70%"></s></span></div><div class="name" style="margin-top:7px">${name}</div></button>`; }).join('');
+document.querySelectorAll('.theme').forEach(b => b.onclick = () => { setTheme(b.dataset.id); saveNow({theme}); });
+
+/* Console : les valeurs importantes en haut de la page */
+function renderKpis(s, st){
+  const c = s.cpu || {}, g = s.gpu || {}, r = s.ram || {}, pump = (s.board?.fans || []).find(f => /pump|pompe|aio/i.test(f.n));
+  const spark = (a, col) => {
+    a = a.filter(v => v != null).slice(-60); if (a.length < 2) return '<div class="kl"></div>';
+    const lo = Math.min(...a) - 2, hi = Math.max(...a) + 2;
+    return `<svg viewBox="0 0 100 28" preserveAspectRatio="none"><polyline fill="none" stroke="var(--${col})" stroke-width="1.8" vector-effect="non-scaling-stroke" points="${a.map((v, i) => `${i/(a.length-1)*100},${27 - (v-lo)/(hi-lo)*26}`).join(' ')}"/></svg>`;
+  };
+  const line = (p, col) => `<div class="kl"><div style="width:${clamp(p || 0, 0, 100)}%;background:var(--${col})"></div></div>`;
+  const box = (n, v, unit, sub, col, extra) => `<div class="kpi"><small>${n}</small><b class="num" style="color:${col}">${v == null ? '—' : `${fmt(v)}<em>${unit}</em>`}</b><span>${sub}</span>${extra}</div>`;
+  const ssd = s.disks?.find(x => x.temp != null)?.temp;
+  $('kpis').innerHTML = box('Processeur', c.temp, '°C', `Charge ${fmt(c.load)} %`, heat(c.temp, st.cpuWarn, st.cpuCrit), spark(hist.cpu, 'acc'))
+    + box('Carte graphique', g.temp, '°C', `Charge ${fmt(g.load)} %`, heat(g.temp, st.gpuWarn, st.gpuCrit), spark(hist.gpu, 'cool'))
+    + box('FPS', s.fps, '', s.fps != null && s.fpsGame ? esc(s.fpsGame) : 'Aucun jeu', 'var(--txt)', spark(s.fps == null ? [] : hist.fps, 'fps'))
+    + box('Mémoire', r.load, '%', `${fmt(r.available, 1)} Go libres`, 'var(--txt)', line(r.load, 'acc'))
+    + (pump ? box('Pompe', pump.rpm, 'tr/min', 'Watercooling', pump.rpm ? 'var(--txt)' : 'var(--hot)', line(pump.pct ?? pump.rpm/40, 'cool'))
+            : box('SSD', ssd, '°C', 'Température', heat(ssd, st.ssdWarn, st.ssdCrit), line(ssd, 'cool')))
+    + box('Consommation', s.totalPower, 'W', 'CPU + GPU', 'var(--txt)', line(s.totalPower/4, 'warn'));
+}
 
 /* ---------- Rendu principal ---------- */
 function render(s){
@@ -628,6 +821,7 @@ function renderOverview(s, st){
   $('ping').innerHTML = n.ping == null ? '—' : `<span style="color:${n.ping >= (st.pingWarn||150) ? 'var(--warn)' : 'inherit'}">${fmt(n.ping)}</span><em>ms</em>`;
   $('ip').textContent = n.ip || '—';
 
+  if (theme === 'console') renderKpis(s, st);
   draw();
 }
 
@@ -726,7 +920,7 @@ function renderUpdate(){
   const show = u.state === 'available' || busy || (u.state === 'error' && u.version);
   const notes = (u.notes || '').split('\n').map(l => l.replace(/^[#\-*\s]+/, '').trim()).filter(Boolean).slice(0, 3).join(' · ');
   $('updateBanner').hidden = !show;
-  $('updateBanner').innerHTML = !show ? '' : `<div class="banner" style="background:rgba(255,90,54,.08);border-color:rgba(255,90,54,.4)"><div><b>${
+  $('updateBanner').innerHTML = !show ? '' : `<div class="banner" style="background:color-mix(in srgb,var(--acc) 8%,transparent);border-color:color-mix(in srgb,var(--acc) 40%,transparent)"><div><b>${
       u.state === 'error' ? 'La mise à jour n\'a pas abouti' : busy ? 'Mise à jour en cours' : 'Mise à jour disponible : ' + v}</b><span>${
       u.state === 'error' ? esc(u.message) : u.state === 'installing' ? 'Le logiciel va redémarrer tout seul…' : u.state === 'downloading' ? `Téléchargement : ${u.pct} %` : esc(notes) || 'Le logiciel redémarrera tout seul. Vos réglages sont gardés.'}</span></div>${
       busy ? '' : `<button class="btn" onclick="send({type:'${u.state === 'error' ? 'checkUpdate' : 'installUpdate'}'})">${u.state === 'error' ? 'Réessayer' : 'Mettre à jour'}</button>`}</div>`;
@@ -831,10 +1025,10 @@ function draw(){
   const pad = {l:34, r: hasFps ? 40 : 8, t:8, b:18}, min = 20, max = 100;
   const Y = v => pad.t + (1 - (clamp(v,min,max)-min)/(max-min)) * (h-pad.t-pad.b);
   const X = i => pad.l + i/(N-1) * (w-pad.l-pad.r);
-  x.font = '11px Segoe UI'; x.fillStyle = '#5b6476'; x.strokeStyle = '#232a37'; x.lineWidth = 1;
+  x.font = '11px Segoe UI'; x.fillStyle = cssVar('dim'); x.strokeStyle = cssVar('line'); x.lineWidth = 1;
   for (let v = 20; v <= 100; v += 20) { x.beginPath(); x.moveTo(pad.l, Y(v)); x.lineTo(w-pad.r, Y(v)); x.stroke(); x.fillText(v+'°', 4, Y(v)+4); }
   x.fillText('-2 min', pad.l, h-3); x.fillText('maintenant', w-pad.r-60, h-3);
-  [['cpu','#ff5a36'], ['gpu','#4cc3ff'], ['ssd','#3ddc97'], ['vrm','#ffc145']].forEach(([k, c]) => {
+  [['cpu',cssVar('acc')], ['gpu',cssVar('cool')], ['ssd',cssVar('ok')], ['vrm',cssVar('warn')]].forEach(([k, c]) => {
     const d = hist[k], off = N - d.length;
     x.strokeStyle = c; x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath();
     let pen = false;
@@ -845,10 +1039,10 @@ function draw(){
   if (hasFps) {
     const top = Math.max(60, Math.ceil(Math.max(...hist.fps.filter(v => v != null)) / 30) * 30);
     const YF = v => pad.t + (1 - clamp(v, 0, top)/top) * (h-pad.t-pad.b);
-    x.fillStyle = '#b58cff';
+    x.fillStyle = cssVar('fps');
     for (let i = 0; i <= 4; i++) { const v = Math.round(top*i/4); x.fillText(v, w-pad.r+6, YF(v)+4); }
     const d = hist.fps, off = N - d.length;
-    x.strokeStyle = '#b58cff'; x.lineWidth = 2; x.setLineDash([5, 3]); x.beginPath();
+    x.strokeStyle = cssVar('fps'); x.lineWidth = 2; x.setLineDash([5, 3]); x.beginPath();
     let pen = false;
     d.forEach((v, i) => { if (v == null) { pen = false; return; } pen ? x.lineTo(X(i+off), YF(v)) : x.moveTo(X(i+off), YF(v)); pen = true; });
     x.stroke(); x.setLineDash([]);
@@ -891,7 +1085,7 @@ function renderGames(){
       <div class="stat"><small>GPU max</small>${t(g.gpuMax, st.gpuWarn, st.gpuCrit)}<span>moyenne ${g.gpuAvg == null ? '—' : Math.round(g.gpuAvg) + '°'} · charge ${fmt(g.gpuLoadAvg)} %</span></div>
       <div class="stat"><small>Hotspot max</small>${t(g.hotspotMax, st.hotspotWarn, st.hotspotCrit)}<span>VRAM max ${g.vramMax == null ? '—' : fmt(g.vramMax, 1) + ' Go'}</span></div>
     </div>
-    <div class="legend"><span><i style="background:#b58cff"></i>FPS (échelle de droite)</span><span><i style="background:var(--acc)"></i>CPU</span><span><i style="background:var(--cool)"></i>GPU</span></div>
+    <div class="legend"><span><i style="background:var(--fps)"></i>FPS (échelle de droite)</span><span><i style="background:var(--acc)"></i>CPU</span><span><i style="background:var(--cool)"></i>GPU</span></div>
     <canvas id="gameChart"></canvas>
     ${notes}`;
   const del = $('delGame');
@@ -935,7 +1129,7 @@ function renderLive(s){
     if (w) {
       cv.width = w*dpr; cv.height = h*dpr; const x = cv.getContext('2d'); x.scale(dpr, dpr);
       const d = g.fps, top = Math.max(60, ...d.filter(v => v != null)) * 1.1, n = d.length;
-      x.strokeStyle = '#b58cff'; x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath(); let pen = false;
+      x.strokeStyle = cssVar('fps'); x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath(); let pen = false;
       d.forEach((v, i) => { if (v == null) { pen = false; return; } const X = n < 2 ? 0 : i/(n-1)*w, Y = h - 2 - v/top*(h-4); pen ? x.lineTo(X, Y) : x.moveTo(X, Y); pen = true; });
       x.stroke();
     }
@@ -955,11 +1149,11 @@ function drawGame(g){
   const Y = v => pad.t + (1 - (clamp(v,20,100)-20)/80) * (h-pad.t-pad.b);
   const fv = g.fps.filter(v => v != null), top = Math.max(60, Math.ceil(Math.max(0, ...fv) / 30) * 30);
   const YF = v => pad.t + (1 - clamp(v,0,top)/top) * (h-pad.t-pad.b);
-  x.font = '11px Segoe UI'; x.strokeStyle = '#232a37'; x.lineWidth = 1; x.fillStyle = '#5b6476';
+  x.font = '11px Segoe UI'; x.strokeStyle = cssVar('line'); x.lineWidth = 1; x.fillStyle = cssVar('dim');
   for (let v = 20; v <= 100; v += 20) { x.beginPath(); x.moveTo(pad.l, Y(v)); x.lineTo(w-pad.r, Y(v)); x.stroke(); x.fillText(v+'°', 4, Y(v)+4); }
-  x.fillStyle = '#b58cff';
+  x.fillStyle = cssVar('fps');
   for (let i = 0; i <= 4; i++) { const v = Math.round(top*i/4); x.fillText(v, w-pad.r+6, YF(v)+4); }
-  x.fillStyle = '#5b6476';
+  x.fillStyle = cssVar('dim');
   if (n) { x.fillText(hm(g.ts[0]), pad.l, h-3); const e = hm(g.ts[n-1]); x.fillText(e, w-pad.r-x.measureText(e).width, h-3); }
   const line = (d, c, Yf, dash) => {
     x.strokeStyle = c; x.lineWidth = 2; x.lineJoin = 'round'; x.setLineDash(dash || []); x.beginPath();
@@ -967,7 +1161,7 @@ function drawGame(g){
     d.forEach((v, i) => { if (v == null) { pen = false; return; } pen ? x.lineTo(X(i), Yf(v)) : x.moveTo(X(i), Yf(v)); pen = true; });
     x.stroke(); x.setLineDash([]);
   };
-  line(g.cpu, '#ff5a36', Y); line(g.gpu, '#4cc3ff', Y); line(g.fps, '#b58cff', YF);
+  line(g.cpu, cssVar('acc'), Y); line(g.gpu, cssVar('cool'), Y); line(g.fps, cssVar('fps'), YF);
 }
 
 /* ---------- Messages de l'application ---------- */
@@ -975,7 +1169,7 @@ function handle(m){
   switch (m.type) {
     case 'snapshot': render(m.data); break;
     case 'init':
-      settings = m.settings; history = m.history || []; startup = m.startup; isAdmin = m.isAdmin;
+      settings = m.settings; setTheme(settings.theme); history = m.history || []; startup = m.startup; isAdmin = m.isAdmin;
       $('version').textContent = $('updVersion').textContent = (m.version || '').split('+')[0];
       notes = m.notes || ''; installed = m.installed !== false; renderInstall(); renderSettings(); renderHistory(); break;
     case 'alert': history.unshift(m.data); if (history.length > 300) history.length = 300; renderHistory(); break;
@@ -992,6 +1186,7 @@ function handle(m){
       draw(); break;
   }
 }
+setTheme(document.documentElement.dataset.theme);
 if (host) { host.addEventListener('message', e => handle(e.data)); send({type:'ready'}); }
 else startDemo();
 

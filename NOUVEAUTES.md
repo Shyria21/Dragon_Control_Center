@@ -1,3 +1,2 @@
-- Correction de la fenêtre noire quand RivaTuner ou MSI Afterburner est ouvert
-- Le logiciel s'installe dans Program Files, un dossier protégé par Windows
-- Désinstallation possible depuis Paramètres Windows → Applications
+- Six designs au choix dans Paramètres → Apparence : Braise, Braise Plus, Carbone, Jour, Mosaïque et Console
+- Le changement est immédiat et chaque PC garde son propre design
