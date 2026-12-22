@@ -1,2 +1,2 @@
-- Six designs au choix dans Paramètres → Apparence : Braise, Braise Plus, Carbone, Jour, Mosaïque et Console
-- Le changement est immédiat et chaque PC garde son propre design
+- Nouveau logo dans tout le logiciel
+- Petites icônes simplifiées, avec la tête du dragon, plus faciles à reconnaître

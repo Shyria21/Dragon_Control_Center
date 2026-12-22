@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace DragonControlCenter;
 
 /// <summary>
-/// Icône de la zone de notification : le logo dragon, avec une pastille jaune (attention)
+/// Icône de la zone de notification : la tête du dragon sur fond bleu foncé, avec une pastille jaune (attention)
 /// ou rouge (critique) en bas à droite quand quelque chose ne va pas.
 /// </summary>
 static class IconFactory
@@ -13,18 +13,18 @@ static class IconFactory
     public static readonly Color Warn = Color.FromArgb(255, 193, 69);
     public static readonly Color Crit = Color.FromArgb(255, 77, 94);
 
-    static Image? _logo;
+    static Image? _logo, _tray;
 
-    /// <summary>Logo dragon embarqué dans l'exe.</summary>
-    public static Image Logo
+    /// <summary>Tête du dragon sans fond (mini-fenêtre).</summary>
+    public static Image Logo => _logo ??= Load("dragon.png");
+
+    /// <summary>La même tête sur fond bleu foncé, visible sur une barre des tâches claire ou sombre.</summary>
+    static Image Tray => _tray ??= Load("tray.png");
+
+    static Image Load(string name)
     {
-        get
-        {
-            if (_logo != null) return _logo;
-            using var s = typeof(IconFactory).Assembly.GetManifestResourceStream("dragon.png")!;
-            _logo = Image.FromStream(new MemoryStream(ReadAll(s)));
-            return _logo;
-        }
+        using var s = typeof(IconFactory).Assembly.GetManifestResourceStream(name)!;
+        return Image.FromStream(new MemoryStream(ReadAll(s)));
     }
 
     static byte[] ReadAll(Stream s) { using var m = new MemoryStream(); s.CopyTo(m); return m.ToArray(); }
@@ -36,7 +36,7 @@ static class IconFactory
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        g.DrawImage(Logo, 0, 0, size, size);
+        g.DrawImage(Tray, 0, 0, size, size);
 
         if (state != Ok)
         {
