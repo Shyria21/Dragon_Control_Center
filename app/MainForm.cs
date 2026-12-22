@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
@@ -13,7 +13,7 @@ namespace DragonControlCenter;
 /// </summary>
 public sealed class MainForm : Form
 {
-    readonly WebView2 _web = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(11, 13, 18) };
+    WebView2 _web = NewWebView();
     readonly NotifyIcon _tray = new();
     readonly ToolStripMenuItem _miStartup = new("Démarrer avec Windows");
     readonly ToolStripMenuItem _miNotify = new("Notifications");
@@ -260,6 +260,7 @@ public sealed class MainForm : Form
         _games.Stop();
         UnregisterHotKey(Handle, HotkeyId);
         _overlay.Close();
+        try { _web.Dispose(); } catch { }
         Application.Exit();
     }
 
@@ -435,20 +436,35 @@ public sealed class MainForm : Form
 
     // ---------- Interface web ----------
 
+    int _webFailures;
+    bool _loaderSet;
+    DateTime _webLastFailure;
+    Label? _webError;
+
+    static WebView2 NewWebView() => new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(11, 13, 18) };
+
     async void InitWeb()
     {
         if (_webInit) return;
         _webInit = true;
+        var web = _web;
         try
         {
             var webDir = Path.Combine(Settings.Dir, "WebView2");
 #if DEBUG
             if (Environment.GetCommandLineArgs().Contains("--test")) webDir += "-test"; // ne gêne pas l'instance normale
 #endif
-            CoreWebView2Environment.SetLoaderDllFolderPath(await Task.Run(Installer.LoaderFolder));
-            var env = await CoreWebView2Environment.CreateAsync(null, webDir);
-            await _web.EnsureCoreWebView2Async(env);
-            var ws = _web.CoreWebView2.Settings;
+            if (!_loaderSet) // une seule fois par lancement
+            {
+                CoreWebView2Environment.SetLoaderDllFolderPath(await Task.Run(Installer.LoaderFolder));
+                _loaderSet = true;
+            }
+            // Après deux plantages : affichage sans carte graphique, moins exposé aux programmes comme RivaTuner.
+            var options = _webFailures >= 2 ? new CoreWebView2EnvironmentOptions("--disable-gpu") : null;
+            var env = await CoreWebView2Environment.CreateAsync(null, webDir, options);
+            await web.EnsureCoreWebView2Async(env).WaitAsync(TimeSpan.FromSeconds(30));
+            if (web != _web || _quitting) return;
+            var ws = web.CoreWebView2.Settings;
             ws.AreDefaultContextMenusEnabled = false;
             ws.IsStatusBarEnabled = false;
             ws.IsZoomControlEnabled = false;
@@ -456,15 +472,67 @@ public sealed class MainForm : Form
             ws.AreDevToolsEnabled = false;
             ws.AreBrowserAcceleratorKeysEnabled = false;
 #endif
-            _web.CoreWebView2.WebMessageReceived += OnWebMessage;
-            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("index.html")!;
-            using var reader = new StreamReader(stream);
-            _web.CoreWebView2.NavigateToString(reader.ReadToEnd());
+            web.CoreWebView2.WebMessageReceived += OnWebMessage;
+            web.CoreWebView2.ProcessFailed += (_, e) =>
+            {
+                DebugLog($"webview failed {e.ProcessFailedKind}");
+                if (e.ProcessFailedKind is CoreWebView2ProcessFailedKind.BrowserProcessExited
+                    or CoreWebView2ProcessFailedKind.RenderProcessExited
+                    or CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
+                    BeginInvoke(() => RestartWeb(web, e.ProcessFailedKind.ToString()));
+            };
+            web.CoreWebView2.NavigateToString(ReadResource("index.html"));
         }
-        catch (Exception ex)
+        catch (Exception ex) { RestartWeb(web, ex.Message); }
+    }
+
+    /// <summary>
+    /// Le moteur d'affichage s'est arrêté (par exemple à cause de RivaTuner, qui s'y accroche) :
+    /// sans cela la fenêtre resterait noire. On le recrée, 5 fois au plus par minute.
+    /// </summary>
+    async void RestartWeb(WebView2 failed, string reason)
+    {
+        if (_quitting || failed != _web) return; // déjà remplacé
+        DebugLog($"webview restart {_webFailures + 1}: {reason}");
+        if (DateTime.Now - _webLastFailure > TimeSpan.FromMinutes(1)) _webFailures = 0;
+        _webLastFailure = DateTime.Now;
+        _webFailures++;
+
+        _webReady = false;
+        Controls.Remove(failed);
+        _web = NewWebView();
+        try { failed.Dispose(); } catch { }
+
+        if (_webFailures > 5) { ShowWebError(reason); return; }
+        await Task.Delay(_webFailures * 500);
+        if (_quitting) return;
+        Controls.Add(_web);
+        _webInit = false;
+        InitWeb();
+    }
+
+    void ShowWebError(string reason)
+    {
+        _webError = new Label
         {
-            MessageBox.Show("Impossible d'afficher l'interface (WebView2) :\n" + ex.Message, "Dragon Control Center", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+            Dock = DockStyle.Fill,
+            ForeColor = Color.FromArgb(230, 233, 239),
+            Font = new Font("Segoe UI", 12),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Cursor = Cursors.Hand,
+            Text = "L'affichage n'arrive pas à démarrer.\n\nSi RivaTuner ou MSI Afterburner est ouvert, fermez-le,\npuis cliquez ici pour réessayer.\n\nLa surveillance et les alertes continuent.\n\n(" + reason + ")",
+        };
+        _webError.Click += (_, _) =>
+        {
+            Controls.Remove(_webError);
+            _webError?.Dispose();
+            _webError = null;
+            _webFailures = 0;
+            Controls.Add(_web);
+            _webInit = false;
+            InitWeb();
+        };
+        Controls.Add(_webError);
     }
 
     void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)

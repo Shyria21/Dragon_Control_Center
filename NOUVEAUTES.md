@@ -1,3 +1,3 @@
+- Correction de la fenêtre noire quand RivaTuner ou MSI Afterburner est ouvert
 - Le logiciel s'installe dans Program Files, un dossier protégé par Windows
-- Le démarrage avec Windows est mieux protégé
 - Désinstallation possible depuis Paramètres Windows → Applications
