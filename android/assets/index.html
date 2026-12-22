@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="braise">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Dragon Control Center</title>
+<style>
+  :root,[data-theme=braise]{
+    --bg:#0b0d12; --panel:#12161e; --panel2:#171c26; --line:#232a37;
+    --txt:#e6e9ef; --mut:#8a93a6; --dim:#5b6476;
+    --acc:#ff5a36; --acc2:#ff9a3c;
+    --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#4cc3ff; --fps:#b58cff; --ink:#fff;
+  }
+  [data-theme=braise-plus]{
+    --bg:#0a0b0f; --panel:#13161d; --panel2:#1a1e27; --line:#262c38; --txt:#eceef3; --mut:#8f98aa; --dim:#6b7486;
+    --acc:#ff5a36; --acc2:#ffa13c; --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#4cc3ff; --fps:#b58cff; --ink:#fff;
+  }
+  [data-theme=carbone]{
+    --bg:#0f0f0f; --panel:#191919; --panel2:#222; --line:#333; --txt:#f2f2f2; --mut:#9a9a9a; --dim:#777;
+    --acc:#f2f2f2; --acc2:#9d9d9d; --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#b8b8b8; --fps:#7a7a7a; --ink:#111;
+  }
+  [data-theme=jour]{
+    --bg:#eef1f6; --panel:#fff; --panel2:#f2f4f9; --line:#d5dbe6; --txt:#1a2030; --mut:#5c667c; --dim:#7a8498;
+    --acc:#e04a24; --acc2:#f2873a; --ok:#128a5a; --warn:#b36b00; --hot:#cf2334; --cool:#1484c4; --fps:#7a4fd0; --ink:#fff;
+  }
+  [data-theme=mosaique]{
+    --bg:#0f1014; --panel:#1a1c23; --panel2:rgba(255,255,255,.09); --line:rgba(255,255,255,.16); --txt:#fff; --mut:#c9ccd6; --dim:#a3a7b4;
+    --acc:#ff7a4d; --acc2:#ffb27a; --ok:#3ddc97; --warn:#ffc145; --hot:#ff6b78; --cool:#6bd0ff; --fps:#c9a4ff; --ink:#2a0d02;
+  }
+  [data-theme=console]{
+    --bg:#0c1013; --panel:#12181c; --panel2:#192126; --line:#253037; --txt:#e7eef0; --mut:#8b9ba1; --dim:#6b7d84;
+    --acc:#a78bfa; --acc2:#d0c0ff; --ok:#3ddc97; --warn:#ffc145; --hot:#ff4d5e; --cool:#4db8ff; --fps:#ff9ecb; --ink:#160a33;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:var(--bg)}
+  body{color:var(--txt);font:14px/1.35 "Segoe UI",Roboto,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+  a{color:inherit;text-decoration:none}
+  .num{font-variant-numeric:tabular-nums}
+  /* La scène a une taille de référence, puis elle est agrandie ou réduite pour remplir n'importe quel téléphone. */
+  #stage{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;gap:8px;padding:9px 12px 10px}
+  .hd{display:flex;align-items:center;gap:8px;font-size:12px;height:24px;flex:none}
+  .hd img{width:24px;height:24px}.hd b{font-weight:600}
+  .hd a{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--ok);padding:4px 0;max-width:60%;white-space:nowrap;overflow:hidden}
+  .logo.fonce,:root[data-theme=jour] .logo.clair{display:none}:root[data-theme=jour] .logo.fonce{display:block}
+  .cols{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;min-height:0}
+  .card>*{flex-shrink:0}.port .card{flex:1 0 auto}
+  h2{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+  h2 span{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .model{font-size:14px;font-weight:600;margin-top:-3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gauges{display:flex;justify-content:space-around}
+  .gauge{position:relative;width:88px;height:88px}.gauge svg{width:100%;height:100%;transform:rotate(135deg)}
+  .gauge circle{fill:none;stroke-width:9;stroke-linecap:round;stroke-dasharray:235.62 314.16}.gauge .track{stroke:var(--line)}
+  .gauge .val{stroke-dashoffset:235.62;transition:stroke-dashoffset .6s ease,stroke .6s}
+  .gauge div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge b{font-size:19px;font-weight:600;line-height:1.2}.gauge small{color:var(--mut);font-size:10px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .stat{background:var(--panel2);border-radius:8px;padding:5px 8px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .stat small{color:var(--mut);font-size:10px;white-space:nowrap}.stat b{font-size:13.5px;font-weight:600;white-space:nowrap}
+  em{font-style:normal;color:var(--mut);font-size:10.5px;font-weight:400;margin-left:2px}
+  .cores{display:grid;gap:3px}.core{height:22px;background:var(--panel2);border-radius:3px;position:relative;overflow:hidden}
+  .core div{position:absolute;inset:auto 0 0;background:linear-gradient(0deg,var(--acc),var(--acc2));transition:height .6s}
+  .bars{display:flex;flex-direction:column;gap:5px}
+  .bar .top{display:flex;justify-content:space-between;font-size:11px;gap:8px;white-space:nowrap}.bar .top span{color:var(--mut)}
+  .bar .t{height:5px;margin-top:3px;background:var(--panel2);border-radius:99px;overflow:hidden}.bar .t div{height:100%;border-radius:99px;transition:width .6s}
+  .note{font-size:11px;color:var(--mut)}.note b{color:var(--txt);font-weight:600}
+  .port .net .stats{grid-template-columns:repeat(4,auto)}.port .net .stat b{font-size:12.5px}
+  .port .gfans{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  .land .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .land .side{display:flex;flex-direction:column;gap:8px;min-height:0}.port .side{display:contents}
+  .land .side .card{flex:1}.land .side .stats{flex:1}.land .net .stats{grid-template-columns:1fr 1fr}
+  .land .gauge{width:104px;height:104px}.land .gauge b{font-size:22px}.land .core{height:30px}
+  #msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:var(--bg)}
+  #msg img{width:84px;opacity:.7}#msg h1{font-size:20px;font-weight:600}#msg p{color:var(--mut);max-width:330px;font-size:14.5px}
+  .btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 20px;font-weight:600;margin-top:6px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage" class="port">
+  <div class="hd"><img class="logo clair" alt="" src="clair.png"><img class="logo fonce" alt="" src="fonce.png"><b>Dragon Control Center</b>
+    <a href="app:pcs"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 13a10 10 0 0 1 13 0M9 16.6a5 5 0 0 1 6 0M12 20h.01"/></svg><span id="pc"></span></a><b class="num" id="clock"></b></div>
+  <div class="cols">
+    <div class="card"><h2>Processeur <span>CPU</span></h2><div class="model" id="cpuName"></div>
+      <div class="gauges"><div class="gauge" id="cpuTemp"></div><div class="gauge" id="cpuLoad"></div></div>
+      <div class="stats"><div class="stat"><small>Fréquence</small><b class="num" id="cpuClk"></b></div><div class="stat"><small>Puissance</small><b class="num" id="cpuPwr"></b></div><div class="stat"><small>Tension</small><b class="num" id="cpuV"></b></div></div>
+      <div class="cores" id="cores"></div>
+      <div id="coolBox"><h2 style="margin-bottom:5px">Watercooling <span id="coolName"></span></h2><div class="bars" id="cooler"></div></div></div>
+    <div class="card"><h2>Carte graphique <span>GPU</span></h2><div class="model" id="gpuName"></div>
+      <div class="gauges"><div class="gauge" id="gpuTemp"></div><div class="gauge" id="gpuLoad"></div></div>
+      <div class="stats"><div class="stat"><small>Fréquence</small><b class="num" id="gpuClk"></b></div><div class="stat"><small>Puissance</small><b class="num" id="gpuPwr"></b></div><div class="stat"><small>Hotspot</small><b class="num" id="gpuHot"></b></div></div>
+      <div class="bar" id="vram"></div><div class="bars gfans" id="gpuFans"></div></div>
+    <div class="side">
+      <div class="card"><h2>Mémoire <span>RAM</span></h2><div class="bar" id="ram"></div><div class="note" id="ramNote"></div>
+        <div class="stats"><div class="stat"><small>Utilisée</small><b class="num" id="ramUsed"></b></div><div class="stat"><small>Libre</small><b class="num" id="ramFree"></b></div><div class="stat"><small>Température</small><b class="num" id="ramT"></b></div></div></div>
+      <div class="card net"><h2>Réseau <span id="netName"></span></h2>
+        <div class="stats"><div class="stat"><small>↓ Réception</small><b class="num" id="down"></b></div><div class="stat"><small>↑ Envoi</small><b class="num" id="up"></b></div><div class="stat"><small>Ping Internet</small><b class="num" id="ping"></b></div><div class="stat"><small>IP locale</small><b class="num" id="ip"></b></div></div></div>
+    </div>
+  </div>
+</div>
+<div id="msg"><img class="logo clair" alt="" src="clair.png"><img class="logo fonce" alt="" src="fonce.png"><h1 id="mt">Recherche du PC…</h1><p id="mp"></p><div id="mb"></div></div>
+<script>
+const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (v, d = 0) => v == null ? '—' : v.toLocaleString('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d});
+const u = (v, unit, d = 0) => v == null ? '—' : fmt(v, d) + `<em>${unit}</em>`, clamp = (v, a, b) => Math.max(a, Math.min(b, v ?? 0));
+const heat = (t, w, h) => t == null ? 'var(--dim)' : t >= h ? 'var(--hot)' : t >= w ? 'var(--warn)' : 'var(--ok)';
+const mbps = b => b == null ? '—' : u(b*8/1e6, 'Mb/s', b*8/1e6 < 10 ? 2 : 1);
+const html = (id, h) => { const e = $(id); if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } };
+
+document.querySelectorAll('.gauge').forEach(g => g.innerHTML = `<svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle class="val" cx="60" cy="60" r="50"/></svg><div><b class="num">—</b><small>${/Temp/.test(g.id) ? 'Température' : 'Charge'}</small></div>`);
+function gauge(id, v, max, unit, col){
+  const c = $(id).querySelector('.val');
+  c.style.strokeDashoffset = 235.62*(1 - clamp(v/max, 0, 1)); c.style.stroke = v == null ? 'transparent' : col;
+  $(id).querySelector('b').textContent = v == null ? '—' : Math.round(v) + unit;
+}
+/* Barres : la structure n'est recréée que si leur nombre change, pour garder l'animation. */
+function bars(id, list){
+  const e = $(id);
+  if (e.dataset.n != list.length) { e.dataset.n = list.length; e.innerHTML = list.map(() => '<div class="bar"><div class="top"><span></span><b class="num"></b></div><div class="t"><div></div></div></div>').join(''); }
+  list.forEach(([n, v, pct, col], i) => { const b = e.children[i]; b.querySelector('span').textContent = n; b.querySelector('b').textContent = v; const d = b.querySelector('.t div'); d.style.width = clamp(pct, 0, 100) + '%'; d.style.background = col || 'linear-gradient(90deg,var(--acc),var(--acc2))'; });
+}
+const fan = (n, f, per, land) => [n, f.rpm ? `${fmt(f.rpm)} tr/min${f.pct != null ? ' · ' + fmt(f.pct) + ' %' : ''}` : land ? '0 tr/min (arrêt)' : 'arrêt', f.pct ?? f.rpm/per, 'var(--cool)'];
+
+let last = null;
+function render(d){
+  last = d;
+  const L = d.limits || {}, c = d.cpu || {}, g = d.gpu || {}, r = d.ram || {}, n = d.net || {}, land = $('stage').className === 'land';
+  document.documentElement.dataset.theme = d.theme || 'braise';
+  $('pc').textContent = d.pc; $('clock').textContent = new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  $('cpuName').textContent = c.name || '—'; $('gpuName').textContent = g.name || '—';
+  gauge('cpuTemp', c.temp, 100, '°C', heat(c.temp, L.cpuWarn, L.cpuCrit)); gauge('cpuLoad', c.load, 100, '%', 'var(--acc)');
+  gauge('gpuTemp', g.temp, 95, '°C', heat(g.temp, L.gpuWarn, L.gpuCrit)); gauge('gpuLoad', g.load, 100, '%', 'var(--acc)');
+  html('cpuClk', c.clock == null ? '—' : u(c.clock/1000, 'GHz', 2)); html('cpuPwr', u(c.power, 'W')); html('cpuV', u(c.voltage, 'V', 3));
+  const cores = c.cores || [], e = $('cores');
+  if (e.childElementCount !== cores.length) { e.style.gridTemplateColumns = `repeat(${Math.min(cores.length, 16) || 1},1fr)`; e.innerHTML = '<div class="core"><div></div></div>'.repeat(cores.length); if (cores.length > 16) e.querySelectorAll('.core').forEach(x => x.style.height = '13px'); }
+  cores.forEach((x, i) => e.children[i].firstChild.style.height = clamp(x.v, 0, 100) + '%');
+  $('coolBox').hidden = !(d.cooler || []).length; $('coolName').textContent = d.coolerName || '';
+  bars('cooler', (d.cooler || []).slice(0, 2).map(f => fan(f.n, f, f.pump ? 40 : 20, true)));
+  html('gpuClk', u(g.clock, 'MHz')); html('gpuPwr', u(g.power, 'W')); html('gpuHot', g.hotspot == null ? '—' : `<span style="color:${heat(g.hotspot, L.hotspotWarn, L.hotspotCrit)}">${fmt(g.hotspot)}</span><em>°C</em>`);
+  bars('vram', g.vramTotal ? [['VRAM', `${fmt(g.vramUsed/1024, 1)} / ${fmt(g.vramTotal/1024)} Go`, g.vramUsed/g.vramTotal*100]] : []);
+  bars('gpuFans', (g.fans || []).slice(0, land ? 3 : 4).map(f => fan(f.n.replace(/^GPU Fan/, land ? 'Ventilateur' : 'Vent.'), f, 30, land)));
+  bars('ram', [['Utilisation', fmt(r.load) + ' %', r.load, (r.commitPct ?? r.load) >= L.ramWarn ? 'var(--warn)' : null]]);
+  html('ramNote', r.committed == null ? '' : `Réservée par les programmes : <b class="num">${fmt(r.committed, 1)} Go</b> (${fmt(r.commitPct)} %)`);
+  html('ramUsed', u(r.used, 'Go', 1)); html('ramFree', u(r.available, 'Go', 1)); html('ramT', u(r.temp, '°C'));
+  $('netName').textContent = n.connected ? n.name + (n.speedMbps ? ' · ' + (n.speedMbps >= 1000 ? fmt(n.speedMbps/1000, 1) + ' Gb/s' : fmt(n.speedMbps) + ' Mb/s') : '') : 'non connecté';
+  html('down', mbps(n.down)); html('up', mbps(n.up)); html('ping', u(n.ping, 'ms')); html('ip', esc(n.ip || '—'));
+}
+
+const RETRY = '<a class="btn" style="display:inline-block" href="app:retry">Réessayer</a>', CANCEL = '<a class="btn" style="display:inline-block" href="app:cancel">Annuler</a>';
+const SEARCH = "Le téléphone doit être sur le Wi-Fi de la même box que le PC, et l'affichage sur téléphone activé dans Dragon Control Center.";
+const MSG = {
+  nowifi: () => ['PC introuvable', "Connectez le téléphone au Wi-Fi de la maison. L'affichage revient tout seul."],
+  lost: m => ['PC introuvable', `${esc(m.pc)} est éteint, ou le téléphone n'est pas sur le Wi-Fi de la maison. L'affichage revient tout seul.`, '<a class="btn" style="display:inline-block" href="app:pcs">Autres PC</a>'],
+  search: () => ['Recherche du PC…', SEARCH], searchother: () => ["Recherche d'un autre PC…", SEARCH, CANCEL],
+  wait: m => ['Acceptez sur le PC', `Sur ${esc(m.pc)} : page «\u00a0Téléphone\u00a0», bouton «\u00a0Accepter\u00a0».`, m.others ? CANCEL : ''],
+  refused: m => ['Accès retiré', "Le PC n'accepte pas ou plus ce téléphone.", RETRY + (m.others ? ' ' + CANCEL : '')],
+  choose: m => ['Quel PC afficher ?', '', m.pcs.map(p => `<a class="btn" style="display:block" href="app:pair/${esc(p.id)}">${esc(p.name)}</a>`).join('')],
+};
+/* Appelé par l'appli. Renvoie la couleur de fond, pour les bords de l'écran. */
+function on(m){
+  const ok = m.s === 'ok';
+  if (ok) render(m.d); else { const [t, p, b] = (MSG[m.s] || MSG.search)(m); $('mt').textContent = t; html('mp', p); html('mb', b || ''); }
+  $('msg').hidden = ok; $('stage').hidden = !ok;
+  if (ok) fit();
+  return getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+}
+let shift = 0, key = '';
+function fit(){
+  const w = innerWidth, h = innerHeight, land = w > h, d = last || {}, k = [w, h, shift, d.cpu?.cores?.length, d.cooler?.length, d.gpu?.fans?.length, d.ram?.committed == null].join(); if (k === key || !w || !h) return; key = k;
+  const e = $('stage'), cls = land ? 'land' : 'port', W = land ? 860 : 396;
+  if (e.className !== cls) { e.className = cls; if (last) render(last); }
+  e.style.width = W + 'px'; e.style.height = 'auto';
+  const s = Math.min(w/W, h/e.offsetHeight);                      // tout tient toujours à l'écran, sans défilement
+  e.style.width = w/s + 'px'; e.style.height = h/s + 'px';
+  e.style.transform = `translate(${shift}px,${shift}px) scale(${s})`;
+}
+addEventListener('resize', fit);
+setInterval(() => { shift = (shift + 1) % 3; fit(); }, 60000);   // décale d'un point par minute : évite de marquer les écrans OLED
+</script>
+</body>
+</html>

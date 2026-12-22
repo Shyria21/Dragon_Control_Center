@@ -28,6 +28,11 @@ L'appli se lance **toujours en administrateur** :
 ## Installation
 Télécharger `DragonControlCenter.exe` dans les « Releases » du projet, l'ouvrir et cliquer sur « Installer ». Le logiciel se copie dans `C:\Program Files\Dragon Control Center` ; le fichier téléchargé peut être supprimé. Pour l'enlever : Paramètres Windows → Applications. Ensuite, le logiciel se met à jour tout seul (bouton « Mettre à jour »).
 
+## Affichage sur téléphone Android
+Page « Téléphone » → **Afficher le code**, puis scanner le code avec le téléphone (Android 8 ou plus récent, même box que le PC). Lecture seule, réseau local uniquement (port 47810, TCP et UDP). En administrateur, le logiciel crée lui-même la règle du pare-feu, limitée au réseau local, et la retire quand l'affichage est désactivé. L'icône de réseau en haut de l'appli permet de choisir un autre PC.
+
+Le code de l'appli est dans `android/`. Après une modification : augmenter `versionCode` et `versionName` dans `android/AndroidManifest.xml`, lancer `powershell -ExecutionPolicy Bypass -File .\android\build-apk.ps1` (met à jour `app/telephone.apk`), puis publier une nouvelle version du logiciel. Le script utilise le dossier `Outils_Android`, placé à côté du projet, qui contient aussi la clé de signature : à garder et à ne jamais publier.
+
 ## Publier une nouvelle version
 1. Augmenter `<Version>` dans `app/DragonControlCenter.csproj` (par exemple 1.1.0 → 1.2.0).
 2. Décrire les changements dans `NOUVEAUTES.md`.
@@ -36,7 +41,7 @@ Télécharger `DragonControlCenter.exe` dans les « Releases » du projet, l'ouv
 GitHub fabrique l'exe et publie la version en quelques minutes (onglet « Actions »). Sans changement de numéro, rien n'est publié.
 
 ## Bibliothèques utilisées
-LibreHardwareMonitorLib (MPL 2.0), Microsoft.Diagnostics.Tracing.TraceEvent (MIT), Microsoft WebView2.
+LibreHardwareMonitorLib (MPL 2.0), Microsoft.Diagnostics.Tracing.TraceEvent (MIT), Microsoft WebView2, QRCoder (MIT).
 ## Recompiler
 ```powershell
 cd app

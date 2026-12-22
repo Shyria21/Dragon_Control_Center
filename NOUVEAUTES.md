@@ -1,2 +1,3 @@
-- Les mises à jour sont proposées même si le logiciel reste ouvert
-- L'icône du Bureau affiche bien le nouveau logo après une mise à jour
+- Nouvelle page « Téléphone » : affichez ce PC sur un téléphone Android, à la maison
+- L'appli s'installe en scannant un code, sans rien taper
+- Le téléphone regarde seulement : rien ne passe par Internet

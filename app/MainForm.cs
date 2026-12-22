@@ -29,6 +29,8 @@ public sealed class MainForm : Form
     readonly FpsMonitor _fps = new();
     readonly GameSessions _games = new();
     readonly Updater _updater = new();
+    readonly PhoneServer _phone = new();
+    string _phoneSent = "";
     string? _updateAnnounced;
     int _gamesTick;
     double? _cpuMax, _gpuMax; // maximum de la session
@@ -72,6 +74,7 @@ public sealed class MainForm : Form
         RegisterOverlayHotkey(notifyOnFailure: true);
         _ = PollLoop();
         _ = UpdateLoop();
+        if (_cfg.PhoneEnabled) _phone.Start();
     }
 
     // ---------- Mise à jour ----------
@@ -161,6 +164,26 @@ public sealed class MainForm : Form
         catch (Exception ex) { state = "error"; message = ex.Message; }
         _installing = false;
         Post(new { type = "install", state, message });
+    }
+
+    // ---------- Téléphone ----------
+
+    void EnablePhone(bool on)
+    {
+        _cfg.PhoneEnabled = on;
+        _cfg.Save();
+        if (on) _phone.Start(); else _phone.Stop(closeFirewall: true);
+        SendInit();
+    }
+
+    /// <summary>État de la page « Téléphone », envoyé seulement quand il change.</summary>
+    void SendPhone(bool force = false)
+    {
+        if (!_webReady || !Visible && !force) return;
+        var json = JsonSerializer.Serialize(new { type = "phone", data = _phone.State(_cfg.PhoneEnabled, _cfg.PhoneKeepOn, _last?.Net?.Ip) }, Json.Options);
+        if (json == _phoneSent && !force) return;
+        _phoneSent = json;
+        try { _web.CoreWebView2?.PostWebMessageAsJson(json); } catch { }
     }
 
     // ---------- Mini-fenêtre de jeu ----------
@@ -276,6 +299,7 @@ public sealed class MainForm : Form
         _tray.Dispose();
         try { _hw?.Dispose(); } catch { }
         _fps.Dispose();
+        _phone.Dispose();
         _games.Stop();
         UnregisterHotKey(Handle, HotkeyId);
         _overlay.Close();
@@ -437,6 +461,8 @@ public sealed class MainForm : Form
                 _last = snap;
                 RecordHistory(snap);
                 UpdateTray(snap);
+                _phone.Publish(snap, _cfg);
+                SendPhone();
                 if (_overlay.Visible) _overlay.UpdateData(snap, _cfg);
 #if DEBUG
                 if (!_overlay.Visible && Environment.GetCommandLineArgs().Contains("--show-overlay")) ToggleOverlay();
@@ -579,6 +605,7 @@ public sealed class MainForm : Form
                     SendLatest();
                     SendGames();
                     SendUpdate();
+                    SendPhone(force: true);
                     if (_pendingView != null) { Post(new { type = "navigate", view = _pendingView }); _pendingView = null; }
 #if DEBUG
                     if (Environment.GetCommandLineArgs().Contains("--auto-install")) _ = _web.CoreWebView2.ExecuteScriptAsync("setTimeout(() => document.querySelector('#installGo').click(), 3000)");
@@ -627,6 +654,37 @@ public sealed class MainForm : Form
                 case "deleteGame":
                     _games.Delete(root.GetProperty("id").GetString() ?? "");
                     SendGames();
+                    break;
+                case "phoneEnable":
+                    EnablePhone(root.GetProperty("on").GetBoolean());
+                    SendPhone();
+                    break;
+                case "phoneKeepOn":
+                    _cfg.PhoneKeepOn = root.GetProperty("on").GetBoolean();
+                    _cfg.Save();
+                    SendInit();
+                    SendPhone();
+                    break;
+                case "phoneCode":
+                    if (root.GetProperty("on").GetBoolean())
+                    {
+                        if (!_cfg.PhoneEnabled) EnablePhone(true);
+                        _phone.ShowCode();
+                    }
+                    else _phone.HideCode();
+                    SendPhone();
+                    break;
+                case "phoneAnswer":
+                    _phone.Answer(root.GetProperty("id").GetString() ?? "", root.GetProperty("ok").GetBoolean());
+                    SendPhone();
+                    break;
+                case "phoneForget":
+                    _phone.Forget(root.GetProperty("id").GetString() ?? "");
+                    SendPhone();
+                    break;
+                case "phoneSend":
+                    _phone.SendUpdate(root.GetProperty("id").GetString() ?? "");
+                    SendPhone();
                     break;
                 case "clearHistory":
                     lock (_alerts.History) _alerts.History.Clear();

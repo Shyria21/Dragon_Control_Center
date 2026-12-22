@@ -244,7 +244,7 @@ static class Installer
                 }
                 catch { }
 
-        if (TestRoot == null) Startup.Set(false);
+        if (TestRoot == null) { Startup.Set(false); Firewall.Remove(); }
         foreach (var lnk in Shortcuts) try { File.Delete(lnk); } catch { }
         try { Hive.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false); } catch { }
 

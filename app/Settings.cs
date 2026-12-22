@@ -36,6 +36,10 @@ public sealed class Settings
     // Design de la fenêtre : braise, braise-plus, carbone, jour, mosaique, console
     public string Theme = "braise";
 
+    // Affichage sur téléphone (les téléphones acceptés sont dans telephones.json)
+    public bool PhoneEnabled = false;
+    public bool PhoneKeepOn = true; // l'écran du téléphone reste allumé
+
     // Démarrage
     public bool StartHidden = true;
 

@@ -9,7 +9,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>DragonControlCenter</AssemblyName>
     <Product>Dragon Control Center</Product>
-    <Version>1.4.2</Version>
+    <Version>1.5.0</Version>
     <!-- Projet GitHub « compte/projet » : rempli automatiquement quand GitHub fabrique l'exe. Vide = pas de mise à jour. -->
     <UpdateRepo></UpdateRepo>
     <UpdateUrl Condition="'$(UpdateUrl)' == '' And '$(UpdateRepo)' != ''">https://api.github.com/repos/$(UpdateRepo)/releases/latest</UpdateUrl>
@@ -24,6 +24,7 @@
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" GeneratePathProperty="true" />
   </ItemGroup>
 
@@ -36,6 +37,9 @@
     <EmbeddedResource Include="dragon.png" LogicalName="dragon.png" />
     <EmbeddedResource Include="tray.png" LogicalName="tray.png" />
     <EmbeddedResource Include="icon.ico" LogicalName="icon.ico" />
+    <!-- Appli Android, fabriquée et signée sur le PC du créateur par android\build-apk.ps1 -->
+    <EmbeddedResource Include="telephone.apk" LogicalName="telephone.apk" />
+    <EmbeddedResource Include="telephone.txt" LogicalName="telephone.txt" />
     <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" LogicalName="WebView2Loader.dll" />
     <EmbeddedResource Include="$(MSBuildProjectDirectory)\..\NOUVEAUTES.md" LogicalName="notes.md" />
   </ItemGroup>
