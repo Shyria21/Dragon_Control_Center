@@ -1,1 +1,1 @@
-- L'appli Android a maintenant le même logo que le logiciel : envoyez-la depuis la page « Téléphone »
+- L'ancien fichier « DragonControlCenter.exe » n'est plus publié : il ne reste que « Sentinel.exe »
