@@ -1,2 +1,1 @@
-- Nouvelle police pour le nom Sentinel
-- Même changement sur l'appli Android : envoyez-la depuis la page « Téléphone »
+- Le dossier des réglages s'appelle maintenant « Sentinel Control Center » : il est renommé tout seul, vos réglages et vos parties sont gardés

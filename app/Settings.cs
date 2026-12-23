@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Sentinel;
 
-/// <summary>Seuils d'alerte et préférences, enregistrés dans %APPDATA%\DragonControlCenter\settings.json.</summary>
+/// <summary>Seuils d'alerte et préférences, enregistrés dans %APPDATA%\Sentinel Control Center\settings.json.</summary>
 public sealed class Settings
 {
     // Seuils (°C sauf mention)
@@ -43,13 +43,32 @@ public sealed class Settings
     // Démarrage
     public bool StartHidden = true;
 
+    static string DataPath(string name) => Path.Combine(Installer.Folder(Environment.SpecialFolder.ApplicationData), name);
+    static string NewDir => DataPath("Sentinel Control Center");
+    /// <summary>Nom du dossier avant la version 1.6.5.</summary>
+    static string OldDir => DataPath("DragonControlCenter");
+
     public static string Dir
     {
         get
         {
-            var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DragonControlCenter"); // nom d'origine : les réglages existants y sont
+            // Tant que l'ancien dossier n'a pas pu être renommé, c'est lui qui contient les réglages.
+            var d = !Directory.Exists(NewDir) && Directory.Exists(OldDir) ? OldDir : NewDir;
             Directory.CreateDirectory(d);
             return d;
+        }
+    }
+
+    /// <summary>
+    /// Renomme l'ancien dossier des réglages. À appeler par l'instance unique, avant d'ouvrir quoi que ce soit dedans.
+    /// En cas d'échec, rien n'est perdu : l'ancien dossier reste utilisé et on réessaie au prochain démarrage.
+    /// </summary>
+    public static void RenameDir()
+    {
+        for (int i = 0; i < 20 && !Directory.Exists(NewDir) && Directory.Exists(OldDir); i++)
+        {
+            try { Directory.Move(OldDir, NewDir); return; }
+            catch { Thread.Sleep(300); } // après une mise à jour, l'ancienne instance finit de fermer ses fichiers
         }
     }
 

@@ -1,6 +1,6 @@
 # Sentinel
 
-Anciennement « Dragon Control Center » (jusqu'à la version 1.5). Une version installée sous cet ancien nom se déplace toute seule dans `C:\Program Files\Sentinel Control Center` à la mise à jour. Le dossier des réglages garde l'ancien nom. Dans les « Releases », `DragonControlCenter.exe` est le même fichier que `Sentinel.exe` : à garder tant que des PC ont une version avant la 1.6.1.
+Anciennement « Dragon Control Center » (jusqu'à la version 1.5). Une version installée sous cet ancien nom se déplace toute seule dans `C:\Program Files\Sentinel Control Center` à la mise à jour. Le dossier des réglages est renommé lui aussi au premier démarrage de la 1.6.5. Dans les « Releases », `DragonControlCenter.exe` est le même fichier que `Sentinel.exe` : à garder tant que des PC ont une version avant la 1.6.1.
 
 Surveillance du PC (températures, charges, ventilateurs, disques, réseau) avec icône dans la barre des tâches et notifications Windows.
 
@@ -13,7 +13,7 @@ Surveillance du PC (températures, charges, ventilateurs, disques, réseau) avec
 - Clic gauche sur l'icône : ouvrir. Clic droit : alertes, démarrage avec Windows, quitter.
 - L'icône change de couleur selon l'état : orange = normal, jaune = attention, rouge = critique.
 - **Mini-fenêtre de jeu** : `Ctrl+Maj+D` (modifiable dans Paramètres) affiche/masque un petit panneau toujours au premier plan, qui ne prend pas le focus et laisse passer les clics.
-- Réglages et historique : `%APPDATA%\DragonControlCenter\`.
+- Réglages et historique : `%APPDATA%\Sentinel Control Center\`.
 
 ## Capteurs complets
 Températures CPU / carte mère / disques : lancer en **administrateur** et installer le pilote PawnIO :

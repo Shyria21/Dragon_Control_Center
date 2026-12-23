@@ -70,6 +70,11 @@ static class Program
 
         if (Installer.Migrate(args)) return 0; // versions installées sous l'ancien nom
 
+#if DEBUG
+        if (!args.Contains("--test") || Installer.Testing) // un essai ne renomme pas le vrai dossier
+#endif
+        Settings.RenameDir();
+
         ApplicationConfiguration.Initialize();
         Application.Run(new MainForm(startHidden: tray));
         GC.KeepAlive(mutex);

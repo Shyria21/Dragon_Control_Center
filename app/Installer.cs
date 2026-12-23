@@ -29,7 +29,7 @@ static class Installer
     public static bool Testing => TestRoot != null;
     static bool CanWrite => TestRoot != null || HardwareService.IsAdmin;
     static RegistryKey Hive => TestRoot != null ? Registry.CurrentUser : Registry.LocalMachine;
-    static string Folder(Environment.SpecialFolder f) =>
+    internal static string Folder(Environment.SpecialFolder f) =>
         TestRoot != null ? Directory.CreateDirectory(Path.Combine(TestRoot, f.ToString())).FullName : Environment.GetFolderPath(f);
 
     static string NewDir => Path.Combine(Folder(Environment.SpecialFolder.ProgramFiles), DirName);
