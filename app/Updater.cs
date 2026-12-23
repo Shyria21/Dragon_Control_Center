@@ -21,8 +21,8 @@ public sealed class UpdateState
 /// </summary>
 public sealed class Updater
 {
-    /// <summary>Le même fichier sous deux noms : les versions avant la 1.6.1 ne connaissent que le second.</summary>
-    static readonly string[] AssetNames = { "Sentinel.exe", "DragonControlCenter.exe" };
+    /// <summary>Fichier à télécharger dans la « release ». Ne pas le renommer : les versions installées cherchent ce nom.</summary>
+    const string AssetName = "Sentinel.exe";
     const long MaxBytes = 500L * 1024 * 1024;
 
     static readonly string Url = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>()
@@ -81,8 +81,7 @@ public sealed class Updater
                 return true;
             }
 
-            var assets = root.GetProperty("assets").EnumerateArray().ToList();
-            var asset = AssetNames.Select(n => assets.Find(a => a.GetProperty("name").GetString() == n)).FirstOrDefault(a => a.ValueKind == JsonValueKind.Object);
+            var asset = root.GetProperty("assets").EnumerateArray().FirstOrDefault(a => a.GetProperty("name").GetString() == AssetName);
             if (asset.ValueKind != JsonValueKind.Object) { Set(new() { State = "uptodate" }); return true; }
 
             _assetUrl = asset.GetProperty("browser_download_url").GetString();

@@ -1,6 +1,6 @@
 # Sentinel
 
-Anciennement « Dragon Control Center » (jusqu'à la version 1.5). Une version installée sous cet ancien nom se déplace toute seule dans `C:\Program Files\Sentinel Control Center` à la mise à jour. Le dossier des réglages est renommé lui aussi au premier démarrage de la 1.6.5. Dans les « Releases », `DragonControlCenter.exe` est le même fichier que `Sentinel.exe` : à garder tant que des PC ont une version avant la 1.6.1.
+Anciennement « Dragon Control Center » (jusqu'à la version 1.5). Une version installée sous cet ancien nom se déplace toute seule dans `C:\Program Files\Sentinel Control Center` à la mise à jour. Le dossier des réglages est renommé lui aussi au premier démarrage de la 1.6.5. Les versions avant la 1.6.1 ne se mettent plus à jour toutes seules : y télécharger `Sentinel.exe`, l'ouvrir et cliquer sur « Installer ».
 
 Surveillance du PC (températures, charges, ventilateurs, disques, réseau) avec icône dans la barre des tâches et notifications Windows.
 
