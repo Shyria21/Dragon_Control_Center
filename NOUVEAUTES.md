@@ -1,1 +1,1 @@
-- Le dossier des réglages s'appelle maintenant « Sentinel Control Center » : il est renommé tout seul, vos réglages et vos parties sont gardés
+- L'appli Android a maintenant le même logo que le logiciel : envoyez-la depuis la page « Téléphone »
