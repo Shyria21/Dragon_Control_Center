@@ -1,3 +1,1 @@
-- Sentinel utilise maintenant .NET 10, la version de Microsoft qui reçoit les corrections de sécurité
-- Réglages, parties et alertes mieux protégés si le PC s'éteint d'un coup
-- Correction : la page « Parties » pouvait rester vide quand la fenêtre s'ouvrait dès le lancement
+- Nouvelle photo du créateur dans « À propos »
