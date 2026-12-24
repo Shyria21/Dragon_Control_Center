@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics;
-using System.Text.Json;
 
 namespace Sentinel;
 
@@ -71,12 +70,7 @@ sealed class GameSessions
 
     public void Load()
     {
-        try
-        {
-            if (File.Exists(FilePath))
-                _done.AddRange(JsonSerializer.Deserialize<List<GameSession>>(File.ReadAllText(FilePath), Json.Options) ?? new());
-        }
-        catch { }
+        _done.AddRange(DataFile.Load<List<GameSession>>(FilePath) ?? new());
         // Rapports coupés en morceaux (anciennes versions) : on les recolle
         bool merged = false;
         for (int i = 0; i + 1 < _done.Count;)
@@ -129,10 +123,7 @@ sealed class GameSessions
         return r;
     }
 
-    void Save()
-    {
-        try { File.WriteAllText(FilePath, JsonSerializer.Serialize(_done, Json.Options)); } catch { }
-    }
+    void Save() => DataFile.Save(FilePath, _done, Json.Options);
 
     /// <summary>Un relevé par seconde.</summary>
     public void Update(Snapshot s, int gamePid)

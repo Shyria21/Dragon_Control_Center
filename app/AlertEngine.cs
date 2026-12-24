@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace Sentinel;
 
 public enum Level { Info, Warning, Critical }
@@ -153,16 +151,11 @@ public sealed class AlertEngine
 
     public void LoadHistory()
     {
-        try
-        {
-            if (File.Exists(HistoryPath))
-                History.AddRange(JsonSerializer.Deserialize<List<AlertEvent>>(File.ReadAllText(HistoryPath), Json.Options) ?? new());
-        }
-        catch { }
+        History.AddRange(DataFile.Load<List<AlertEvent>>(HistoryPath) ?? new());
     }
 
     public void SaveHistory()
     {
-        try { lock (History) File.WriteAllText(HistoryPath, JsonSerializer.Serialize(History, Json.Options)); } catch { }
+        lock (History) DataFile.Save(HistoryPath, History, Json.Options);
     }
 }

@@ -8,5 +8,16 @@ publish/
 # Outils et images d'essai, propres à ce PC
 .claude/
 /*.png
+
+# Clés et mots de passe : ne doivent jamais partir sur GitHub
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+*.env
+*mot_de_passe*
+
 .vs/
 *.user

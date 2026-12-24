@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace Sentinel;
 
 /// <summary>Seuils d'alerte et préférences, enregistrés dans %APPDATA%\Sentinel Control Center\settings.json.</summary>
@@ -74,19 +72,7 @@ public sealed class Settings
 
     static string FilePath => Path.Combine(Dir, "settings.json");
 
-    public static Settings Load()
-    {
-        try
-        {
-            if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), Json.Options) ?? new();
-        }
-        catch { }
-        return new();
-    }
+    public static Settings Load() => DataFile.Load<Settings>(FilePath) ?? new();
 
-    public void Save()
-    {
-        try { File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Json.Indented)); } catch { }
-    }
+    public void Save() => DataFile.Save(FilePath, this, Json.Indented);
 }

@@ -431,6 +431,7 @@ public sealed class MainForm : Form
             _fps.Start();
             _games.Load();
             _games.Changed += SendGames;
+            SendGames(); // fenêtre ouverte dès le lancement : la page a été affichée avant la lecture du fichier
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
             do
             {

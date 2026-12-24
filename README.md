@@ -5,7 +5,7 @@ Anciennement « Dragon Control Center » (jusqu'à la version 1.5). Une version 
 Surveillance du PC (températures, charges, ventilateurs, disques, réseau) avec icône dans la barre des tâches et notifications Windows.
 
 - `Sentinel.exe` (dans les « Releases ») : l'application, autonome (aucune installation requise).
-- `app/` : le code source (C# .NET 8, LibreHardwareMonitor, WebView2).
+- `app/` : le code source (C# .NET 10, LibreHardwareMonitor, WebView2).
 - `maquette.html` : la maquette d'origine (données simulées).
 
 ## Utilisation
@@ -33,7 +33,7 @@ Télécharger `Sentinel.exe` dans les « Releases » du projet, l'ouvrir et cliq
 ## Affichage sur téléphone Android
 Page « Téléphone » → **Afficher le code**, puis scanner le code avec le téléphone (Android 8 ou plus récent, même box que le PC). Lecture seule, réseau local uniquement (port 47810, TCP et UDP). En administrateur, le logiciel crée lui-même la règle du pare-feu, limitée au réseau local, et la retire quand l'affichage est désactivé. L'icône de réseau en haut de l'appli permet de choisir un autre PC.
 
-Le code de l'appli est dans `android/`. Après une modification : augmenter `versionCode` et `versionName` dans `android/AndroidManifest.xml`, lancer `powershell -ExecutionPolicy Bypass -File .\android\build-apk.ps1` (met à jour `app/telephone.apk`), puis publier une nouvelle version du logiciel. Le script utilise le dossier `Outils_Android`, placé à côté du projet, qui contient aussi la clé de signature : à garder et à ne jamais publier.
+Le code de l'appli est dans `android/`. Après une modification : augmenter `versionCode` et `versionName` dans `android/AndroidManifest.xml`, lancer `powershell -ExecutionPolicy Bypass -File .\android\build-apk.ps1` (met à jour `app/telephone.apk`), puis publier une nouvelle version du logiciel. Le script utilise le dossier `PROJETS\_Outils\Outils_Android`, hors du projet, qui contient aussi la clé de signature : à garder et à ne jamais publier.
 
 ## Publier une nouvelle version
 1. Augmenter `<Version>` dans `app/Sentinel.csproj` (par exemple 1.1.0 → 1.2.0).

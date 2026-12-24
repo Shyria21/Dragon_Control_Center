@@ -60,13 +60,12 @@ public sealed class PhoneServer : IDisposable
 
     public PhoneServer()
     {
-        Store? s = null;
-        try { if (File.Exists(FilePath)) s = JsonSerializer.Deserialize<Store>(File.ReadAllText(FilePath), Json.Options); } catch { }
-        _store = s ?? new();
+        _store = DataFile.Load<Store>(FilePath) ?? new();
         if (_store.PcId == "") _store.PcId = Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
     }
 
-    void Save() { try { File.WriteAllText(FilePath, JsonSerializer.Serialize(_store, Json.Indented)); } catch { } }
+    // Sans copie de secours : un téléphone oublié ne doit pas pouvoir revenir par elle.
+    void Save() => DataFile.Save(FilePath, _store, Json.Indented, backup: false);
 
     static byte[] Resource(string name)
     {
