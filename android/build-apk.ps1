@@ -1,8 +1,8 @@
 # Fabrique l'appli Android et la place dans app\ (le logiciel Windows la contient). Sans Android Studio.
 #   powershell -ExecutionPolicy Bypass -File .\android\build-apk.ps1
-# Les outils et la cle de signature restent hors du projet, dans ..\Outils_Android (les memes que Dragon Remote Control).
+# Les outils et la cle de signature restent hors du projet, dans PROJETS\_Outils\Outils_Android (les memes que Dragon Remote Control).
 param(
-    [string]$Outils = (Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'Outils_Android'),
+    [string]$Outils = (Join-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot))) '_Outils\Outils_Android'),
     [string]$Sortie = (Join-Path (Split-Path $PSScriptRoot) 'app')
 )
 $ErrorActionPreference = 'Stop'
