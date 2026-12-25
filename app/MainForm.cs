@@ -28,6 +28,7 @@ public sealed class MainForm : Form
     HardwareService? _hw;
     readonly FpsMonitor _fps = new();
     readonly GameSessions _games = new();
+    readonly GHub _ghub = new();
     readonly Updater _updater = new();
     readonly PhoneServer _phone = new();
     string _phoneSent = "";
@@ -299,6 +300,7 @@ public sealed class MainForm : Form
         _tray.Dispose();
         try { _hw?.Dispose(); } catch { }
         _fps.Dispose();
+        _ghub.Dispose();
         _phone.Dispose();
         _games.Stop();
         UnregisterHotKey(Handle, HotkeyId);
@@ -429,6 +431,7 @@ public sealed class MainForm : Form
                         ? "Le lancement automatique utilise maintenant la version installée dans Program Files."
                         : "Le logiciel démarrera en mode standard. Installez-le pour retrouver tous les capteurs dès l'ouverture de Windows.");
             _fps.Start();
+            _ghub.Start();
             _games.Load();
             _games.Changed += SendGames;
             SendGames(); // fenêtre ouverte dès le lancement : la page a été affichée avant la lecture du fichier
@@ -440,6 +443,7 @@ public sealed class MainForm : Form
                 catch { continue; }
                 snap.Fps = _fps.Sample();
                 snap.FpsGame = _fps.Game;
+                snap.Batteries = _ghub.Current;
                 int gamePid = _fps.GamePid;
 #if DEBUG
                 // Test : --fake-game <pid> simule une partie sur ce programme

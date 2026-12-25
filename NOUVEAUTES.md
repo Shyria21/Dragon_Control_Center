@@ -1,1 +1,3 @@
-- Nouvelle photo du créateur dans « À propos »
+- Batterie de la souris et du casque Logitech en haut de la fenêtre (avec Logitech G HUB ouvert)
+- Nouvelle ligne « Batteries » dans la mini-fenêtre de jeu
+- Alerte quand une batterie passe sous 15 % (réglable dans Paramètres)

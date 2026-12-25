@@ -48,6 +48,18 @@ public sealed class AlertEngine
             Flag("net.link", !s.Net.Connected, Level.Warning, "Réseau déconnecté",
                  "Aucune connexion réseau active.", okTitle: "Réseau reconnecté", debounce: 3);
 
+        // Batteries Logitech : un appareil éteint sort de la liste, son alerte disparaît sans bruit
+        foreach (var gone in _st.Keys.Where(k => k.StartsWith("battery.") && !s.Batteries.Any(b => k == "battery." + b.Name)).ToList())
+            _st.Remove(gone);
+        foreach (var b in s.Batteries)
+        {
+            var key = "battery." + b.Name;
+            double limit = c.BatteryWarn + (Get(key).Cur != null ? 3 : 0); // évite les allers-retours autour du seuil
+            Flag(key, !b.Charging && b.Pct < limit, Level.Warning, $"{b.Label()} : batterie faible",
+                 $"{b.Name} : il reste {b.Pct:0} % de batterie. Pensez à recharger.",
+                 okTitle: $"{b.Label()} : {(b.Charging ? "en charge" : "batterie rechargée")}");
+        }
+
         if (s.Gpu != null) _gpuSeen = true;
         Flag("gpu.lost", _gpuSeen && s.Gpu == null, Level.Critical, "Carte graphique introuvable",
              "La carte graphique ne répond plus aux capteurs.", okTitle: "Carte graphique détectée de nouveau", debounce: 3);

@@ -1,0 +1,125 @@
+using System.Net.WebSockets;
+using System.Text;
+using System.Text.Json;
+
+namespace Sentinel;
+
+/// <summary>
+/// Batteries des appareils Logitech sans fil, demandées à Logitech G HUB sur ce PC (rien ne sort du PC, rien n'est modifié).
+/// Cet accès n'est pas documenté par Logitech : si G HUB est absent, fermé ou change, la liste est simplement vide.
+/// </summary>
+public sealed class GHub : IDisposable
+{
+    static readonly TimeSpan Every = TimeSpan.FromSeconds(30), Limit = TimeSpan.FromSeconds(10);
+    const int MaxMessage = 4 * 1024 * 1024;
+
+    readonly CancellationTokenSource _cts = new();
+    volatile List<BatteryInfo> _current = new();
+
+    /// <summary>Dernières valeurs lues (la liste n'est jamais modifiée après coup).</summary>
+    public List<BatteryInfo> Current => _current;
+
+    public void Start() => _ = Task.Run(Loop);
+
+    public void Dispose() => _cts.Cancel();
+
+    async Task Loop()
+    {
+        var every = Every;
+        int port = 9010, failures = 0;
+#if DEBUG
+        // Essais : faux G HUB sur un autre port, lu chaque seconde
+        if (int.TryParse(Environment.GetEnvironmentVariable("DCC_TEST_GHUB"), out var p)) { port = p; every = TimeSpan.FromSeconds(1); }
+#endif
+        try
+        {
+            while (true)
+            {
+                try
+                {
+                    using var limit = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+                    limit.CancelAfter(Limit);
+                    _current = await ReadAsync(port, limit.Token);
+                    failures = 0;
+                }
+                catch when (!_cts.IsCancellationRequested)
+                {
+                    if (++failures >= 2) _current = new(); // un raté isolé ne fait pas clignoter l'affichage
+                }
+                await Task.Delay(every, _cts.Token);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    static async Task<List<BatteryInfo>> ReadAsync(int port, CancellationToken ct)
+    {
+        using var ws = new ClientWebSocket();
+        ws.Options.AddSubProtocol("json");
+        ws.Options.SetRequestHeader("Origin", "file://");
+        ws.Options.Proxy = null;
+        await ws.ConnectAsync(new Uri($"ws://127.0.0.1:{port}"), ct);
+
+        var found = new List<BatteryInfo>();
+        using (var list = await GetAsync(ws, "/devices/list", ct))
+        {
+            foreach (var d in list.RootElement.GetProperty("payload").GetProperty("deviceInfos").EnumerateArray())
+            {
+                if (Text(d, "state") is { } state && state != "ACTIVE") continue; // éteint ou débranché
+                if (!d.TryGetProperty("capabilities", out var cap) || cap.ValueKind != JsonValueKind.Object
+                    || !cap.TryGetProperty("hasBatteryStatus", out var has) || has.ValueKind != JsonValueKind.True) continue;
+                if (Text(d, "id") is not { Length: > 0 } id) continue;
+
+                using var reply = await GetAsync(ws, $"/battery/{id}/state", ct);
+                if (!reply.RootElement.TryGetProperty("payload", out var b) || b.ValueKind != JsonValueKind.Object) continue;
+                if (Number(b, "percentage") is not double pct || pct is <= 0 or > 100) continue; // 0 % : appareil pas encore lu
+
+                var name = Text(d, "displayName") ?? Text(d, "extendedDisplayName") ?? "Logitech";
+                if (name.Length > 40) name = name[..40];
+                int same = found.Count(x => x.Name == name || x.Name.StartsWith(name + " ("));
+                if (same > 0) name += $" ({same + 1})";
+                bool charging = b.TryGetProperty("charging", out var ch) && ch.ValueKind == JsonValueKind.True;
+                found.Add(new BatteryInfo
+                {
+                    Name = name,
+                    Kind = Text(d, "deviceType") switch { "MOUSE" => "mouse", "KEYBOARD" => "keyboard", "HEADSET" => "headset", _ => "other" },
+                    Pct = pct,
+                    Charging = charging,
+                    HoursLeft = !charging && Number(b, "mileage") is double h && h is > 0 and < 10000 ? h : null,
+                });
+            }
+        }
+        try { await ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, ct); } catch { }
+        return found.OrderBy(b => Array.IndexOf(new[] { "mouse", "keyboard", "headset", "other" }, b.Kind)).ToList();
+    }
+
+    /// <summary>Pose une question et attend sa réponse, en ignorant les autres messages de G HUB.</summary>
+    static async Task<JsonDocument> GetAsync(ClientWebSocket ws, string path, CancellationToken ct)
+    {
+        await ws.SendAsync(JsonSerializer.SerializeToUtf8Bytes(new { msgId = "", verb = "GET", path }), WebSocketMessageType.Text, true, ct);
+        var buf = new byte[16 * 1024];
+        while (true)
+        {
+            using var ms = new MemoryStream();
+            WebSocketReceiveResult r;
+            do
+            {
+                r = await ws.ReceiveAsync(new ArraySegment<byte>(buf), ct);
+                if (r.MessageType == WebSocketMessageType.Close || ms.Length + r.Count > MaxMessage) throw new IOException("Réponse de G HUB inattendue.");
+                ms.Write(buf, 0, r.Count);
+            } while (!r.EndOfMessage);
+
+            JsonDocument doc;
+            try { doc = JsonDocument.Parse(Encoding.UTF8.GetString(ms.GetBuffer(), 0, (int)ms.Length)); }
+            catch (JsonException) { continue; }
+            if (doc.RootElement.ValueKind == JsonValueKind.Object && Text(doc.RootElement, "path") == path) return doc;
+            doc.Dispose();
+        }
+    }
+
+    static string? Text(JsonElement e, string name)
+        => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    static double? Number(JsonElement e, string name)
+        => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetDouble(out var d) ? d : null;
+}

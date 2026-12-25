@@ -35,7 +35,9 @@ public sealed class OverlayForm : Form
     string _info = "";
     List<TileInfo> _tiles = new();
     ActiveAlert? _alert;
+    string _alertTitle = "";
     string _net = "";
+    List<BatteryInfo> _bat = new();
 
     /// <summary>Octets par seconde vers « 12,4 Mb/s ».</summary>
     static string Mbps(double? bytesPerSec)
@@ -139,7 +141,12 @@ public sealed class OverlayForm : Form
         _tiles = tiles;
         _net = s?.Net is { Connected: true } nt && (nt.Down != null || nt.Up != null)
             ? $"↓ {Mbps(nt.Down)}   ↑ {Mbps(nt.Up)}" : "";
-        _alert = s?.Status?.Active.FirstOrDefault(a => a.Level is "critical" or "warning");
+        _bat = (s?.Batteries ?? new()).Take(3).ToList(); // au-delà, la ligne déborderait
+        // Une batterie faible passe après les vrais problèmes du PC
+        _alert = s?.Status?.Active.Where(a => a.Level is "critical" or "warning").OrderBy(a => a.Key.StartsWith("battery.")).FirstOrDefault();
+        _alertTitle = _alert?.Title ?? "";
+        if (s?.Batteries.FirstOrDefault(b => "battery." + b.Name == _alert?.Key) is { } low)
+            _alertTitle = $"{low.Label()} : batterie à {N(low.Pct)} %";
     }
 
     /// <summary>Nom court du composant : « Intel Core i5-10600K » devient « i5-10600K », « NVIDIA GeForce RTX 3060 » devient « RTX 3060 ».</summary>
@@ -160,6 +167,7 @@ public sealed class OverlayForm : Form
         if (_info.Length > 0) h += InfoH;
         if (_tiles.Count > 0) h += TilesH + 6;
         if (_net.Length > 0) h += NetH;
+        if (_bat.Count > 0) h += NetH;
         h += _alert != null ? AlertH : StatusH;
         return h + BottomPad;
     }
@@ -194,6 +202,39 @@ public sealed class OverlayForm : Form
         using var b = new SolidBrush(c);
         using var p = RoundRect(r, rad);
         g.FillPath(b, p);
+    }
+
+    Color BatteryColor(BatteryInfo b) => b.Charging ? Cool : b.Pct < _c.BatteryWarn ? Hot : b.Pct < 30 ? Warn : Ok;
+
+    /// <summary>Petit dessin de l'appareil (souris, clavier, casque, sinon une pile), dans un carré de 12.</summary>
+    static void DrawDevice(Graphics g, string kind, Color col, float x, float y, float sc)
+    {
+        using var p = new Pen(col, 1.3f * sc) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+        void Box(float bx, float by, float w, float h, float r)
+        {
+            using var path = RoundRect(new RectangleF(x + bx * sc, y + by * sc, w * sc, h * sc), r * sc);
+            g.DrawPath(p, path);
+        }
+        switch (kind)
+        {
+            case "mouse":
+                Box(2, 0, 8, 12, 4);
+                g.DrawLine(p, x + 6 * sc, y + 2.6f * sc, x + 6 * sc, y + 4.6f * sc);
+                break;
+            case "keyboard":
+                Box(0, 2.5f, 12, 7.5f, 1.5f);
+                g.DrawLine(p, x + 3.5f * sc, y + 7.3f * sc, x + 8.5f * sc, y + 7.3f * sc);
+                break;
+            case "headset":
+                g.DrawArc(p, x + 0.5f * sc, y + 0.5f * sc, 11 * sc, 12 * sc, 180, 180);
+                FillRound(g, col, new RectangleF(x - 0.3f * sc, y + 6.5f * sc, 3 * sc, 5.5f * sc), 1.3f * sc);
+                FillRound(g, col, new RectangleF(x + 9.3f * sc, y + 6.5f * sc, 3 * sc, 5.5f * sc), 1.3f * sc);
+                break;
+            default:
+                Box(0, 3, 10, 6.5f, 1.5f);
+                g.DrawLine(p, x + 12 * sc, y + 5.3f * sc, x + 12 * sc, y + 7.2f * sc);
+                break;
+        }
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -312,16 +353,35 @@ public sealed class OverlayForm : Form
             y += (NetH - 3) * sc;
         }
 
+        // Batteries des appareils Logitech, alignées à droite
+        if (_bat.Count > 0)
+        {
+            y += 3 * sc;
+            if (_bat.Count < 3) g.DrawString("Batteries", fSmall, bMut, pad, y); // à trois, les icônes prennent toute la ligne
+            float x = right;
+            foreach (var b in Enumerable.Reverse(_bat))
+            {
+                var col = BatteryColor(b);
+                var txt = (b.Charging ? "⚡" : "") + b.Pct.ToString("0", Fr) + " %";
+                x -= g.MeasureString(txt, fSmall).Width;
+                using (var bv = new SolidBrush(col)) g.DrawString(txt, fSmall, bv, x, y);
+                x -= 13 * sc;
+                DrawDevice(g, b.Kind, col, x, y + 2.5f * sc, sc);
+                x -= 7 * sc;
+            }
+            y += (NetH - 3) * sc;
+        }
+
         // Ligne d'état : alerte en cours, sinon « Tout est normal »
         using (var p = new Pen(Line, 1)) g.DrawLine(p, pad, y + 2 * sc, right, y + 2 * sc);
         if (_alert != null)
         {
-            var col = _alert.Level == "critical" ? Hot : Warn;
+            var col = _alert.Level == "critical" || _alert.Key.StartsWith("battery.") ? Hot : Warn;
             var rect = new RectangleF(pad - 4 * sc, y + 5 * sc, inner + 8 * sc, 23 * sc);
             using (var b = new SolidBrush(Color.FromArgb(40, col))) g.FillRectangle(b, rect);
             using var bt = new SolidBrush(col);
             using var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap, LineAlignment = StringAlignment.Center };
-            g.DrawString("⚠ " + _alert.Title, fSmall, bt, new RectangleF(rect.X + 6 * sc, rect.Y, rect.Width - 10 * sc, rect.Height), sf);
+            g.DrawString("⚠ " + _alertTitle, fSmall, bt, new RectangleF(rect.X + 6 * sc, rect.Y, rect.Width - 10 * sc, rect.Height), sf);
         }
         else if (_s != null)
         {

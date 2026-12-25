@@ -13,6 +13,7 @@ Surveillance du PC (températures, charges, ventilateurs, disques, réseau) avec
 - Clic gauche sur l'icône : ouvrir. Clic droit : alertes, démarrage avec Windows, quitter.
 - L'icône change de couleur selon l'état : orange = normal, jaune = attention, rouge = critique.
 - **Mini-fenêtre de jeu** : `Ctrl+Maj+D` (modifiable dans Paramètres) affiche/masque un petit panneau toujours au premier plan, qui ne prend pas le focus et laisse passer les clics.
+- **Batteries Logitech** : si Logitech G HUB est ouvert, la batterie des appareils sans fil (souris, casque…) s'affiche en haut de la fenêtre et dans la mini-fenêtre, avec une alerte sous 15 % (modifiable dans Paramètres). Lecture seule, sur ce PC uniquement.
 - Réglages et historique : `%APPDATA%\Sentinel Control Center\`.
 
 ## Capteurs complets

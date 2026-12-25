@@ -14,6 +14,7 @@ public sealed class Snapshot
     public List<DiskInfo> Disks = new();
     public List<VolumeInfo> Volumes = new();
     public NetInfo? Net;
+    public List<BatteryInfo> Batteries = new(); // appareils Logitech sans fil (vide sans G HUB)
     public double? TotalPower;
     public double? Fps;                      // images/s du jeu au premier plan (admin requis)
     public string? FpsGame;                  // nom du programme mesuré
@@ -83,6 +84,16 @@ public sealed class DiskInfo { public string Name = ""; public double? Temp, Use
 public sealed class VolumeInfo { public string Letter = ""; public string Label = ""; public double TotalGb, FreeGb, UsedPct; }
 
 public sealed class NetInfo { public string Name = ""; public bool Connected; public double? Down, Up, Ping, SpeedMbps; public string Ip = ""; }
+
+public sealed class BatteryInfo
+{
+    public string Name = "";
+    public string Kind = "other"; // mouse, keyboard, headset, other
+    public double Pct;
+    public bool Charging;
+    public double? HoursLeft;
+    public string Label() => Kind switch { "mouse" => "Souris", "keyboard" => "Clavier", "headset" => "Casque", _ => Name };
+}
 
 public sealed class SensorGroup { public string Hw = ""; public string Type = ""; public List<SensorRow> Items = new(); }
 public sealed class SensorRow { public string N = ""; public string T = ""; public double? V, Min, Max; public string U = ""; }
