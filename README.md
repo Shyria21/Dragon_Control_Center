@@ -6,7 +6,6 @@ Surveillance du PC (températures, charges, ventilateurs, disques, réseau) avec
 
 - `Sentinel.exe` (dans les « Releases ») : l'application, autonome (aucune installation requise).
 - `app/` : le code source (C# .NET 10, LibreHardwareMonitor, WebView2).
-- `maquette.html` : la maquette d'origine (données simulées).
 
 ## Utilisation
 - Fermer la fenêtre la masque : l'appli continue de surveiller dans la barre des tâches.
