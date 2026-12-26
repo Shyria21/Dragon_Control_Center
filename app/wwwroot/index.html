@@ -73,6 +73,7 @@
   .pills{display:flex;gap:8px;flex-wrap:wrap}
   .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px}
   .pill b{color:var(--txt);font-weight:600}
+  #fpsGame{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:1180px){#fpsGame{display:none}}
   .devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
   .dev{background:var(--panel2);border-radius:11px;padding:13px 15px;display:flex;gap:14px;align-items:center;min-width:0}
   .dev .ic{width:46px;height:46px;flex:none;border-radius:11px;background:var(--bg);color:var(--acc);display:flex;align-items:center;justify-content:center}.dev .ic svg{width:27px;height:27px}
@@ -335,10 +336,11 @@
         <p id="subtitle">Mise à jour toutes les secondes</p>
       </div>
       <div class="pills">
-        <div class="pill"><span class="dot" id="stateDot"></span>État <b id="state">—</b></div>
-        <div class="pill" id="fpsPillBox" title="Images par seconde du jeu en cours">FPS <b class="num" id="fpsPill" style="color:var(--acc)">—</b><span id="fpsGame" style="color:var(--mut)"></span></div>
-        <div class="pill">CPU + GPU <b class="num" id="pwrTotal">—</b></div>
-        <div class="pill">Heure <b class="num" id="clock">—</b></div>
+        <!-- FPS en premier : les cases sont calées à droite, elle s'élargit donc sans pousser les autres -->
+        <div class="pill" id="fpsPillBox" title="Images par seconde du jeu en cours">FPS <b class="num" id="fpsPill" style="color:var(--acc);min-width:24px;text-align:right">—</b><span id="fpsGame" style="color:var(--mut)"></span></div>
+        <div class="pill"><span class="dot" id="stateDot"></span>État <b id="state" style="min-width:58px">—</b></div>
+        <div class="pill">CPU + GPU <b class="num" id="pwrTotal" style="min-width:44px;text-align:right">—</b></div>
+        <div class="pill">Heure <b class="num" id="clock" style="min-width:54px;text-align:right">—</b></div>
       </div>
     </header>
 

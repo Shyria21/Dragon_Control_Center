@@ -139,7 +139,7 @@ sealed class GameSessions
         if (gamePid != 0 && gamePid != _pid && s.Fps != null)
         {
             var proc = ProcName(gamePid);
-            if (proc == null || NotGames.Contains(proc) || IsWindowsProgram(gamePid)) goto keep;
+            if (proc == null || !MayBeGame(gamePid)) goto keep;
             if (_pid != 0 && _confirmed && Alive(_pid)) goto keep; // le jeu tourne toujours : on ignore l'autre programme
             if (_pid != 0 && _confirmed) Finish(); else Discard();
             _pid = gamePid; _proc = proc; _title = Title(gamePid, proc); _start = now; _lastFps = now;
@@ -171,6 +171,9 @@ sealed class GameSessions
         _pid = 0; _confirmed = false;
         _samples.Clear(); _alerts.Clear();
     }
+
+    /// <summary>Faux pour l'Explorateur, les navigateurs, Discord… et les programmes de Windows.</summary>
+    public static bool MayBeGame(int pid) => ProcName(pid) is { } proc && !NotGames.Contains(proc) && !IsWindowsProgram(pid);
 
     /// <summary>Programme de Windows lui-même (dossier C:\Windows) : jamais un jeu.</summary>
     static bool IsWindowsProgram(int pid)

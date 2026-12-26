@@ -75,12 +75,30 @@ sealed class FpsMonitor : IDisposable
     /// au premier plan (fenêtre complète ouverte par-dessus le jeu), on garde le dernier jeu mesuré tant qu'il tourne.
     /// Renvoie null s'il n'y a pas de jeu.
     /// </summary>
-    public double? Sample()
+    public double? Sample() => Sample(ForegroundPid());
+
+    // Un programme ordinaire dessine quelques images de temps en temps : il n'est affiché comme jeu
+    // qu'après 3 relevés de suite à 10 images par seconde ou plus. Ensuite, il est mesuré à toute vitesse.
+    const int MinFps = 10, MinSamples = 3;
+    int _checkedPid, _streak, _game; // _game : dernier programme reconnu
+    bool _mayBeGame;
+
+    bool IsGame(int pid, double fps)
+    {
+        if (pid != _checkedPid) { _checkedPid = pid; _mayBeGame = GameSessions.MayBeGame(pid); _streak = 0; }
+        if (!_mayBeGame) return false;
+        if (pid == _game) return true;
+        _streak = fps >= MinFps ? _streak + 1 : 0;
+        if (_streak < MinSamples) return false;
+        _game = pid;
+        return true;
+    }
+
+    double? Sample(int fg)
     {
         if (!Running) return null;
         double now = _clock.Elapsed.TotalSeconds, dt = now - _lastSample;
         _lastSample = now;
-        int fg = ForegroundPid();
         int Count(int p) { int api = _api.GetValueOrDefault(p), krnl = _krnl.GetValueOrDefault(p); return api > 0 ? api : krnl; }
         int pid = 0, count = 0;
         lock (_lock)
@@ -90,6 +108,7 @@ sealed class FpsMonitor : IDisposable
             _api.Clear();
             _krnl.Clear();
         }
+        if (pid != 0 && dt > 0.2 && !IsGame(pid, count / dt)) pid = 0;
         if (pid != _lastPid) { _smoothed = null; _lastPid = pid; }
         if (pid == 0 || dt <= 0.2) { _smoothed = null; Game = null; GamePid = 0; return null; }
         _gamePid = pid;

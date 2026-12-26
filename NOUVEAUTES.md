@@ -1,1 +1,2 @@
-- Périphériques Logitech : un appareil allumé, éteint ou mis en charge est détecté presque tout de suite (1 à 2 secondes au lieu de 10)
+- Les cases en haut de la page ne se décalent plus
+- L'Explorateur Windows et les programmes ordinaires ne sont plus pris pour des jeux par le compteur de FPS
