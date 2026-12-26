@@ -10,7 +10,8 @@ namespace Sentinel;
 /// </summary>
 public sealed class GHub : IDisposable
 {
-    static readonly TimeSpan Every = TimeSpan.FromSeconds(10), Limit = TimeSpan.FromSeconds(10);
+    // Une lecture prend une dizaine de millisecondes : chaque seconde, pour voir tout de suite un appareil allumé ou branché.
+    static readonly TimeSpan Every = TimeSpan.FromSeconds(1), Absent = TimeSpan.FromSeconds(5), Limit = TimeSpan.FromSeconds(10);
     const int MaxMessage = 4 * 1024 * 1024;
 
     readonly CancellationTokenSource _cts = new();
@@ -25,11 +26,11 @@ public sealed class GHub : IDisposable
 
     async Task Loop()
     {
-        var every = Every;
         int port = 9010, failures = 0;
+        ClientWebSocket? ws = null; // gardée ouverte entre deux lectures
 #if DEBUG
-        // Essais : faux G HUB sur un autre port, lu chaque seconde
-        if (int.TryParse(Environment.GetEnvironmentVariable("DCC_TEST_GHUB"), out var p)) { port = p; every = TimeSpan.FromSeconds(1); }
+        // Essais : faux G HUB sur un autre port
+        if (int.TryParse(Environment.GetEnvironmentVariable("DCC_TEST_GHUB"), out var p)) port = p;
 #endif
         try
         {
@@ -39,27 +40,39 @@ public sealed class GHub : IDisposable
                 {
                     using var limit = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
                     limit.CancelAfter(Limit);
-                    _current = await ReadAsync(port, limit.Token);
+                    ws ??= await ConnectAsync(port, limit.Token);
+                    _current = await ReadAsync(ws, _current, limit.Token);
                     failures = 0;
                 }
                 catch when (!_cts.IsCancellationRequested)
                 {
+                    ws?.Dispose();
+                    ws = null;
                     if (++failures >= 2) _current = new(); // un raté isolé ne fait pas clignoter l'affichage
                 }
-                await Task.Delay(every, _cts.Token);
+                await Task.Delay(failures >= 2 ? Absent : Every, _cts.Token);
             }
         }
         catch (OperationCanceledException) { }
+        finally { ws?.Dispose(); }
     }
 
-    static async Task<List<BatteryInfo>> ReadAsync(int port, CancellationToken ct)
+    static async Task<ClientWebSocket> ConnectAsync(int port, CancellationToken ct)
     {
-        using var ws = new ClientWebSocket();
-        ws.Options.AddSubProtocol("json");
-        ws.Options.SetRequestHeader("Origin", "file://");
-        ws.Options.Proxy = null;
-        await ws.ConnectAsync(new Uri($"ws://127.0.0.1:{port}"), ct);
+        var ws = new ClientWebSocket();
+        try
+        {
+            ws.Options.AddSubProtocol("json");
+            ws.Options.SetRequestHeader("Origin", "file://");
+            ws.Options.Proxy = null;
+            await ws.ConnectAsync(new Uri($"ws://127.0.0.1:{port}"), ct);
+            return ws;
+        }
+        catch { ws.Dispose(); throw; }
+    }
 
+    static async Task<List<BatteryInfo>> ReadAsync(ClientWebSocket ws, List<BatteryInfo> before, CancellationToken ct)
+    {
         var found = new List<BatteryInfo>();
         using (var list = await GetAsync(ws, "/devices/list", ct))
         {
@@ -82,17 +95,20 @@ public sealed class GHub : IDisposable
                 if (info.HasBattery)
                 {
                     using var reply = await GetAsync(ws, $"/battery/{id}/state", ct);
-                    if (!reply.RootElement.TryGetProperty("payload", out var b) || b.ValueKind != JsonValueKind.Object) continue;
-                    if (Number(b, "percentage") is not double pct || pct is <= 0 or > 100) continue; // 0 % : appareil pas encore lu
-                    info.Pct = pct;
-                    info.Full = Yes(b, "fullyCharged");
-                    info.Charging = info.Full || Yes(b, "charging");
-                    if (!info.Charging && Number(b, "mileage") is double h && h is > 0 and < 10000) info.HoursLeft = h;
+                    if (reply.RootElement.TryGetProperty("payload", out var b) && b.ValueKind == JsonValueKind.Object
+                        && Number(b, "percentage") is double pct && pct is > 0 and <= 100)
+                    {
+                        info.Pct = pct;
+                        info.Full = Yes(b, "fullyCharged");
+                        info.Charging = info.Full || Yes(b, "charging");
+                        if (!info.Charging && Number(b, "mileage") is double h && h is > 0 and < 10000) info.HoursLeft = h;
+                    }
+                    // Batterie pas encore lue (appareil qui vient de s'allumer) : Pct reste à 0 et la page l'indique
+                    else if (before.Find(x => x.Name == name && x.HasBattery) is { } old) info = old;
                 }
                 found.Add(info);
             }
         }
-        try { await ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, ct); } catch { }
         return found.OrderBy(b => Array.IndexOf(new[] { "mouse", "keyboard", "headset", "other" }, b.Kind)).ToList();
     }
 

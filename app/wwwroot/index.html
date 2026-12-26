@@ -687,11 +687,12 @@ function renderDevices(list, warn){
   const html = (list || []).map(d => {
     const [kind, icon] = DEV[d.kind] || DEV.other, h = d.hoursLeft;
     const col = d.charging ? 'var(--cool)' : d.pct < warn ? 'var(--hot)' : d.pct < 30 ? 'var(--warn)' : 'var(--ok)';
-    const info = !d.hasBattery ? (d.usb ? 'Branché en USB, pas de batterie' : 'Pas de batterie')
+    const read = d.hasBattery && d.pct > 0;
+    const info = d.hasBattery && !read ? 'Lecture de la batterie…' : !d.hasBattery ? (d.usb ? 'Branché en USB, pas de batterie' : 'Pas de batterie')
       : d.full ? bolt + 'Chargé à fond' : d.charging ? bolt + 'En charge'
       : h == null ? 'Sur batterie' : h < 1 ? "Moins d'une heure restante" : `Environ ${Math.round(h)} h restantes`;
     return `<div class="dev${d.charging ? ' chg' : ''}${d.full ? ' full' : ''}"><div class="ic" title="${kind}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></div><div class="in"><div class="l"><b title="${esc(d.name)}">${esc(d.name)}</b>${
-      d.hasBattery ? `<strong class="num" style="color:${col}">${Math.round(d.pct)}<em>%</em></strong></div><div class="t"><div style="width:${clamp(d.pct, 0, 100)}%;background:${col}"></div>` : '<span class="tag">Connecté</span>'}</div><small>${info}</small></div></div>`; }).join('');
+      read ? `<strong class="num" style="color:${col}">${Math.round(d.pct)}<em>%</em></strong></div><div class="t"><div style="width:${clamp(d.pct, 0, 100)}%;background:${col}"></div>` : '<span class="tag">Connecté</span>'}</div><small>${info}</small></div></div>`; }).join('');
   if (html === devHtml) return; // l'animation de charge ne repart pas de zéro chaque seconde
   $('devs').innerHTML = devHtml = html; $('devCard').hidden = !html;
 }

@@ -1,2 +1,1 @@
-- Nouvelle carte « Périphériques » sur la Vue d'ensemble : souris, clavier et casque Logitech avec leur batterie
-- « En charge » s'affiche quand un appareil est branché, puis « Chargé à fond »
+- Périphériques Logitech : un appareil allumé, éteint ou mis en charge est détecté presque tout de suite (1 à 2 secondes au lieu de 10)
