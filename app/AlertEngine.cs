@@ -48,7 +48,7 @@ public sealed class AlertEngine
             Flag("net.link", !s.Net.Connected, Level.Warning, "Réseau déconnecté",
                  "Aucune connexion réseau active.", okTitle: "Réseau reconnecté", debounce: 3);
 
-        // Batteries Logitech : un appareil éteint sort de la liste, son alerte disparaît sans bruit
+        // Batteries (Logitech, Bluetooth) : un appareil éteint sort de la liste, son alerte disparaît sans bruit
         foreach (var gone in _st.Keys.Where(k => k.StartsWith("battery.") && !s.Batteries.Any(b => k == "battery." + b.Name)).ToList())
             _st.Remove(gone);
         foreach (var b in s.Batteries)

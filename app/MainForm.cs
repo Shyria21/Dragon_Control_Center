@@ -31,6 +31,7 @@ public sealed class MainForm : Form
     readonly FpsMonitor _fps = new();
     readonly GameSessions _games = new();
     readonly GHub _ghub = new();
+    readonly BluetoothBatteries _bluetooth = new();
     readonly Updater _updater = new();
     readonly PhoneServer _phone = new();
     string _phoneSent = "";
@@ -318,6 +319,7 @@ public sealed class MainForm : Form
         try { _hw?.Dispose(); } catch { }
         _fps.Dispose();
         _ghub.Dispose();
+        _bluetooth.Dispose();
         _phone.Dispose();
         _games.Stop();
         UnregisterHotKey(Handle, HotkeyId);
@@ -450,6 +452,7 @@ public sealed class MainForm : Form
                         : "Le logiciel démarrera en mode standard. Installez-le pour retrouver tous les capteurs dès l'ouverture de Windows.");
             _fps.Start();
             _ghub.Start();
+            _bluetooth.Start();
             _games.Load();
             _games.Changed += SendGames;
             SendGames(); // fenêtre ouverte dès le lancement : la page a été affichée avant la lecture du fichier
@@ -461,7 +464,7 @@ public sealed class MainForm : Form
                 catch { continue; }
                 snap.Fps = _fps.Sample();
                 snap.FpsGame = _fps.Game;
-                snap.Devices = _ghub.Current;
+                snap.Devices = BluetoothBatteries.Merge(_ghub.Current, _bluetooth.Current);
                 int gamePid = _fps.GamePid;
 #if DEBUG
                 // Test : --fake-game <pid> simule une partie sur ce programme

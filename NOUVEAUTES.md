@@ -1,3 +1,3 @@
-- Batterie faible : une petite fenêtre s'ouvre toute seule par-dessus le jeu, avec seulement l'appareil à recharger
-- Elle se ferme quand l'appareil est branché ou avec le raccourci de la mini-fenêtre, et revient une dernière fois à 5 %
-- Désactivable dans Paramètres, partie « Mini-fenêtre de jeu »
+- Carte « Périphériques » : appareils Bluetooth de toutes marques (manette, écouteurs, souris…), s'ils donnent leur batterie à Windows
+- L'alerte et la petite fenêtre de batterie faible marchent aussi pour eux
+- Nouveaux dessins : manette, écouteurs, enceinte, téléphone, volant, webcam, micro

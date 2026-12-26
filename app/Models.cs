@@ -14,7 +14,7 @@ public sealed class Snapshot
     public List<DiskInfo> Disks = new();
     public List<VolumeInfo> Volumes = new();
     public NetInfo? Net;
-    public List<BatteryInfo> Devices = new(); // appareils Logitech (vide sans G HUB)
+    public List<BatteryInfo> Devices = new(); // appareils Logitech (avec G HUB) et Bluetooth
     [System.Text.Json.Serialization.JsonIgnore]
     public IEnumerable<BatteryInfo> Batteries => Devices.Where(d => d.HasBattery && d.Pct > 0);
     public double? TotalPower;
@@ -90,13 +90,34 @@ public sealed class NetInfo { public string Name = ""; public bool Connected; pu
 public sealed class BatteryInfo
 {
     public string Name = "";
-    public string Kind = "other"; // mouse, keyboard, headset, other
-    public bool Usb;
+    public string Kind = "other"; // voir Labels
+    public bool Usb, Bluetooth;
     public bool HasBattery = true;
     public double Pct;            // 0 : batterie pas encore lue
     public bool Charging, Full;   // sur le câble ; Full : chargé à fond
     public double? HoursLeft;
-    public string Label() => Kind switch { "mouse" => "Souris", "keyboard" => "Clavier", "headset" => "Casque", _ => Name };
+
+    static readonly Dictionary<string, string> Labels = new()
+    {
+        ["mouse"] = "Souris", ["keyboard"] = "Clavier", ["headset"] = "Casque", ["earbuds"] = "Écouteurs", ["gamepad"] = "Manette",
+        ["speaker"] = "Enceinte", ["phone"] = "Téléphone", ["wheel"] = "Volant", ["webcam"] = "Webcam", ["mic"] = "Micro",
+    };
+    public string Label() => Labels.GetValueOrDefault(Kind, Name);
+
+    /// <summary>Type deviné d'après le nom, quand l'appareil ne le dit pas lui-même.</summary>
+    public static string KindFromName(string name)
+    {
+        bool Is(string words) => System.Text.RegularExpressions.Regex.IsMatch(name, words, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return Is(@"xbox|controller|manette|gamepad|joystick|dualsense|dualshock|joy-?con") ? "gamepad"
+            : Is(@"buds|airpods(?! max)|\bWF-|écouteur|earphone") ? "earbuds"
+            : Is(@"\bG(25|27|29|920|923)\b|wheel|volant") ? "wheel"
+            : Is(@"webcam|streamcam|\bbrio\b|\bC(270|310|505|615|910|920|922|925|930)|camera|caméra") ? "webcam"
+            : Is(@"microphone|\byeti\b|snowball") ? "mic"
+            : Is(@"headset|headphone|casque|airpods max|\bWH-|arctis") ? "headset"
+            : Is(@"speaker|enceinte|soundbar|soundcore|\bboom\b") ? "speaker"
+            : Is(@"keyboard|clavier") ? "keyboard"
+            : Is(@"mouse|souris") ? "mouse" : "other";
+    }
 }
 
 public sealed class SensorGroup { public string Hw = ""; public string Type = ""; public List<SensorRow> Items = new(); }

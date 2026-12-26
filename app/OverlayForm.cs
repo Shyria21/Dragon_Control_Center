@@ -221,7 +221,7 @@ public sealed class OverlayForm : Form
 
     Color BatteryColor(BatteryInfo b) => b.Charging ? Cool : b.Pct < _c.BatteryWarn ? Hot : b.Pct < 30 ? Warn : Ok;
 
-    /// <summary>Petit dessin de l'appareil (souris, clavier, casque, sinon une pile), dans un carré de 12.</summary>
+    /// <summary>Petit dessin de l'appareil (souris, casque, manette… sinon une pile), dans un carré de 12.</summary>
     static void DrawDevice(Graphics g, string kind, Color col, float x, float y, float sc)
     {
         using var p = new Pen(col, 1.3f * sc) { StartCap = LineCap.Round, EndCap = LineCap.Round };
@@ -244,6 +244,28 @@ public sealed class OverlayForm : Form
                 g.DrawArc(p, x + 0.5f * sc, y + 0.5f * sc, 11 * sc, 12 * sc, 180, 180);
                 FillRound(g, col, new RectangleF(x - 0.3f * sc, y + 6.5f * sc, 3 * sc, 5.5f * sc), 1.3f * sc);
                 FillRound(g, col, new RectangleF(x + 9.3f * sc, y + 6.5f * sc, 3 * sc, 5.5f * sc), 1.3f * sc);
+                break;
+            case "earbuds":
+                foreach (float ex in new[] { 1f, 7f })
+                {
+                    using (var b = new SolidBrush(col)) g.FillEllipse(b, x + ex * sc, y + 0.5f * sc, 4 * sc, 4.5f * sc);
+                    float sx = ex < 5 ? ex + 3.2f : ex + 0.8f;
+                    g.DrawLine(p, x + sx * sc, y + 4 * sc, x + sx * sc, y + 11 * sc);
+                }
+                break;
+            case "gamepad":
+                Box(0, 2.5f, 12, 7, 3.4f);
+                g.DrawLine(p, x + 2.6f * sc, y + 6 * sc, x + 5 * sc, y + 6 * sc);
+                g.DrawLine(p, x + 3.8f * sc, y + 4.8f * sc, x + 3.8f * sc, y + 7.2f * sc);
+                using (var b = new SolidBrush(col)) g.FillEllipse(b, x + 7.8f * sc, y + 5.1f * sc, 1.8f * sc, 1.8f * sc);
+                break;
+            case "speaker":
+                Box(2, 0, 8, 12, 2);
+                g.DrawEllipse(p, x + 4 * sc, y + 5 * sc, 4 * sc, 4 * sc);
+                break;
+            case "phone":
+                Box(2.5f, 0, 7, 12, 1.8f);
+                g.DrawLine(p, x + 5.3f * sc, y + 9.7f * sc, x + 6.7f * sc, y + 9.7f * sc);
                 break;
             default:
                 Box(0, 3, 10, 6.5f, 1.5f);
@@ -408,7 +430,7 @@ public sealed class OverlayForm : Form
             y += (NetH - 3) * sc;
         }
 
-        // Batteries des appareils Logitech, alignées à droite
+        // Batteries des appareils sans fil, alignées à droite
         if (_bat.Count > 0)
         {
             y += 3 * sc;

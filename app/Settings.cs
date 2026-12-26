@@ -14,7 +14,7 @@ public sealed class Settings
     public double RamWarn = 90;       // % utilisé
     public double CpuLoadInfo = 95;   // % pendant 30 s
     public double PingWarn = 150;     // ms
-    public double BatteryWarn = 15;   // % restant (souris, casque… Logitech)
+    public double BatteryWarn = 15;   // % restant (souris, casque, manette…)
 
     // Notifications
     public bool NotifyInfo = true, NotifyWarning = true, NotifyCritical = true;

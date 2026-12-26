@@ -352,7 +352,7 @@
     <section data-page="overview">
       <div class="card c12 livegame" id="liveGame" hidden title="Ouvrir le rapport de la partie"></div>
       <div class="kpis" id="kpis"></div>
-      <div class="card" id="devCard" hidden><h2>Périphériques <span>Logitech G HUB</span></h2><div class="devs" id="devs"></div></div>
+      <div class="card" id="devCard" hidden><h2>Périphériques <span id="devSource"></span></h2><div class="devs" id="devs"></div></div>
       <div class="grid ov">
 
       <div class="card c4 k-cpu">
@@ -677,18 +677,26 @@ const bar = (label, val, pct, color) => `<div class="top"><span>${label}</span><
   <div class="t"><div style="width:${clamp(pct ?? 0, 0, 100)}%;background:${color || 'linear-gradient(90deg,var(--acc),var(--acc2))'}"></div></div>`;
 const fanIcon = rpm => `<svg class="fan" viewBox="0 0 24 24" style="${rpm ? `animation-duration:${Math.max(.15, 600/rpm)}s` : 'animation:none;opacity:.35'}"><path fill="var(--cool)" d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm.5-9C17 2 17 7.5 13 10l-1 .2V2.4l.5-.4ZM22 12.5c0 4.5-5.5 4.5-8 .5l-.2-1h7.8l.4.5ZM11.5 22C7 22 7 16.5 11 14l1-.2v7.8l-.5.4ZM2 11.5C2 7 7.5 7 10 11l.2 1H2.4l-.4-.5Z"/></svg>`;
 
-/* Appareils Logitech et leur batterie */
+/* Appareils Logitech (G HUB) et Bluetooth, avec leur batterie */
 const DEV = {
   mouse: ['Souris', '<rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 6v4"/>'],
   keyboard: ['Clavier', '<rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>'],
   headset: ['Casque', '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/>'],
+  earbuds: ['Écouteurs', '<path d="M9 4a4 4 0 0 0-4 4c0 2 1.5 3.5 3.5 3.5V19M9 4v7.5M15 4a4 4 0 0 1 4 4c0 2-1.5 3.5-3.5 3.5V19M15 4v7.5"/>'],
+  gamepad: ['Manette', '<path d="M7 7h10a5 5 0 0 1 4.8 6.2l-.9 3.6a2.4 2.4 0 0 1-4.2.9L15 15H9l-1.7 2.7a2.4 2.4 0 0 1-4.2-.9l-.9-3.6A5 5 0 0 1 7 7Z"/><path d="M8 9.7v3M6.5 11.2h3M15.5 10h.01M17.5 12h.01"/>'],
+  speaker: ['Enceinte', '<rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="14.5" r="3.2"/><path d="M12 7h.01"/>'],
+  phone: ['Téléphone', '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>'],
+  wheel: ['Volant', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M3.3 10.5h6.6M14.1 10.5h6.6M12 14.2V21"/>'],
+  webcam: ['Webcam', '<circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2.6"/><path d="M8 21h8M12 17v4"/>'],
+  mic: ['Micro', '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>'],
+  wired: ['Appareil', '<path d="M9 3v5M15 3v5M6.500 8h11v3a5.500 5.500 0 0 1-11 0zM12 16.500V21"/>'],
   other: ['Appareil', '<rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 11v2"/>'],
 };
 let devHtml = null;
 function renderDevices(list, warn){
   const bolt = '<svg class="bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
   const html = (list || []).map(d => {
-    const [kind, icon] = DEV[d.kind] || DEV.other, h = d.hoursLeft;
+    const [kind, icon] = DEV[d.kind === 'other' && !d.hasBattery ? 'wired' : d.kind] || DEV.other, h = d.hoursLeft;
     const col = d.charging ? 'var(--cool)' : d.pct < warn ? 'var(--hot)' : d.pct < 30 ? 'var(--warn)' : 'var(--ok)';
     const read = d.hasBattery && d.pct > 0;
     const info = d.hasBattery && !read ? 'Lecture de la batterie…' : !d.hasBattery ? (d.usb ? 'Branché en USB, pas de batterie' : 'Pas de batterie')
@@ -698,6 +706,7 @@ function renderDevices(list, warn){
       read ? `<strong class="num" style="color:${col}">${Math.round(d.pct)}<em>%</em></strong></div><div class="t"><div style="width:${clamp(d.pct, 0, 100)}%;background:${col}"></div>` : '<span class="tag">Connecté</span>'}</div><small>${info}</small></div></div>`; }).join('');
   if (html === devHtml) return; // l'animation de charge ne repart pas de zéro chaque seconde
   $('devs').innerHTML = devHtml = html; $('devCard').hidden = !html;
+  $('devSource').textContent = [list?.some(d => !d.bluetooth) && 'Logitech G HUB', list?.some(d => d.bluetooth) && 'Bluetooth'].filter(Boolean).join(' · ');
 }
 
 /* ---------- Designs ---------- */
@@ -942,7 +951,7 @@ const TH = [
   ['ssdWarn','SSD — attention','°C'], ['ssdCrit','SSD — critique','°C'],
   ['diskWarn','Espace disque utilisé','%'], ['healthWarn','Santé disque minimale','%'],
   ['ramWarn','RAM utilisée','%'], ['cpuLoadInfo','Charge CPU prolongée (30 s)','%'],
-  ['pingWarn','Ping Internet','ms'], ['batteryWarn','Batterie faible (Logitech)','%'],
+  ['pingWarn','Ping Internet','ms'], ['batteryWarn','Batterie faible (souris, casque…)','%'],
   ['cooldownMinutes','Délai entre 2 rappels identiques','min'],
 ];
 const NOTIF = [['notifyCritical','Alertes critiques (surchauffe, ventilateur arrêté…)'], ['notifyWarning','Avertissements (seuils, disque plein, réseau…)'], ['notifyInfo','Informations (retour à la normale, démarrage…)']];

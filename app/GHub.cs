@@ -88,7 +88,7 @@ public sealed class GHub : IDisposable
                 var info = new BatteryInfo
                 {
                     Name = name,
-                    Kind = Text(d, "deviceType") switch { "MOUSE" => "mouse", "KEYBOARD" => "keyboard", "HEADSET" => "headset", _ => "other" },
+                    Kind = Text(d, "deviceType") switch { "MOUSE" => "mouse", "KEYBOARD" => "keyboard", "HEADSET" => "headset", _ => BatteryInfo.KindFromName(name + " " + Text(d, "deviceType") + " " + Text(d, "extendedDisplayName")) },
                     Usb = Text(d, "connectionType") == "USB",
                     HasBattery = d.TryGetProperty("capabilities", out var cap) && Yes(cap, "hasBatteryStatus"),
                 };
@@ -109,7 +109,7 @@ public sealed class GHub : IDisposable
                 found.Add(info);
             }
         }
-        return found.OrderBy(b => Array.IndexOf(new[] { "mouse", "keyboard", "headset", "other" }, b.Kind)).ToList();
+        return found.OrderBy(b => Array.IndexOf(new[] { "mouse", "keyboard", "headset" }, b.Kind) is >= 0 and var i ? i : 9).ToList();
     }
 
     /// <summary>Pose une question et attend sa réponse, en ignorant les autres messages de G HUB.</summary>
