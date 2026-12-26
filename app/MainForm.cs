@@ -20,6 +20,8 @@ public sealed class MainForm : Form
     readonly ToolStripMenuItem _miAdmin = new("Redémarrer en administrateur");
     readonly ToolStripMenuItem _miOverlay = new("Mini-fenêtre de jeu");
     readonly OverlayForm _overlay = new();
+    readonly OverlayForm _lowOverlay = new() { Text = "Sentinel — batterie faible" };
+    readonly LowBattery _low = new();
     const int HotkeyId = 1;
     readonly AlertEngine _alerts = new();
     readonly CancellationTokenSource _cts = new();
@@ -203,17 +205,32 @@ public sealed class MainForm : Form
 
     void ToggleOverlay()
     {
-        if (_overlay.Visible) { _overlay.Hide(); return; }
+        if (_overlay.Visible) { _overlay.Hide(); _low.Close(); return; } // la batterie faible y était déjà affichée
+        _lowOverlay.Hide();
         _overlay.UpdateData(_last, _cfg);
         _overlay.Show();
         _overlay.UpdateData(_last, _cfg);
         DebugLog($"overlay shown visible={_overlay.Visible} bounds={_overlay.Bounds} handle={_overlay.Handle}");
     }
 
+    /// <summary>Batterie faible : la version réduite s'ouvre toute seule, sauf si la mini-fenêtre complète est déjà là.</summary>
+    void ShowLowBattery()
+    {
+        if (!_cfg.LowBatteryPopup || _overlay.Visible || _low.Shown.Count == 0) { if (_lowOverlay.Visible) _lowOverlay.Hide(); return; }
+        _lowOverlay.UpdateLow(_low.Shown, _cfg);
+        if (_lowOverlay.Visible) return;
+        _lowOverlay.Show();
+        _lowOverlay.UpdateLow(_low.Shown, _cfg);
+    }
+
     protected override void WndProc(ref Message m)
     {
         const int WM_HOTKEY = 0x0312;
-        if (m.Msg == WM_HOTKEY && m.WParam == HotkeyId) { DebugLog("WM_HOTKEY"); ToggleOverlay(); }
+        if (m.Msg == WM_HOTKEY && m.WParam == HotkeyId) 
+        {
+            DebugLog("WM_HOTKEY");
+            if (_lowOverlay.Visible) { _low.Close(); _lowOverlay.Hide(); } else ToggleOverlay();
+        }
         base.WndProc(ref m);
     }
 
@@ -305,6 +322,7 @@ public sealed class MainForm : Form
         _games.Stop();
         UnregisterHotKey(Handle, HotkeyId);
         _overlay.Close();
+        _lowOverlay.Close();
         try { _web.Dispose(); } catch { }
         Application.Exit();
     }
@@ -468,6 +486,8 @@ public sealed class MainForm : Form
                 UpdateTray(snap);
                 _phone.Publish(snap, _cfg);
                 SendPhone();
+                _low.Update(snap, _cfg.BatteryWarn, Environment.TickCount64);
+                ShowLowBattery();
                 if (_overlay.Visible) _overlay.UpdateData(snap, _cfg);
 #if DEBUG
                 if (!_overlay.Visible && Environment.GetCommandLineArgs().Contains("--show-overlay")) ToggleOverlay();
@@ -626,6 +646,7 @@ public sealed class MainForm : Form
                     if (old.OverlayHotkeyMods != _cfg.OverlayHotkeyMods || old.OverlayHotkeyKey != _cfg.OverlayHotkeyKey)
                         RegisterOverlayHotkey(notifyOnFailure: true);
                     if (_overlay.Visible) _overlay.UpdateData(_last, _cfg);
+                    ShowLowBattery();
                     SendInit();
                 }
                     break;

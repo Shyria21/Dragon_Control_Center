@@ -30,6 +30,7 @@ public sealed class Settings
     public string OverlayCorner = "top-right"; // top-left, top-right, bottom-left, bottom-right
     public double OverlayOpacity = 0.85;
     public double OverlayScale = 1.4;          // taille de la mini-fenêtre (1 = petite)
+    public bool LowBatteryPopup = true;        // s'ouvre toute seule (version réduite) quand une batterie est faible
     public string CoolerName = ""; // nom du watercooling affiché sous le processeur (propre à chaque PC)
 
     // Design de la fenêtre : braise, braise-plus, carbone, jour, mosaique, console

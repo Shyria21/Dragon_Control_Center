@@ -1,2 +1,3 @@
-- Les cases en haut de la page ne se décalent plus
-- L'Explorateur Windows et les programmes ordinaires ne sont plus pris pour des jeux par le compteur de FPS
+- Batterie faible : une petite fenêtre s'ouvre toute seule par-dessus le jeu, avec seulement l'appareil à recharger
+- Elle se ferme quand l'appareil est branché ou avec le raccourci de la mini-fenêtre, et revient une dernière fois à 5 %
+- Désactivable dans Paramètres, partie « Mini-fenêtre de jeu »

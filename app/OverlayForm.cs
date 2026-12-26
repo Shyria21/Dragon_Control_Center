@@ -38,6 +38,7 @@ public sealed class OverlayForm : Form
     string _alertTitle = "";
     string _net = "";
     List<BatteryInfo> _bat = new();
+    List<BatteryInfo>? _low; // version réduite : seulement ces appareils à recharger
 
     /// <summary>Octets par seconde vers « 12,4 Mb/s ».</summary>
     static string Mbps(double? bytesPerSec)
@@ -46,7 +47,7 @@ public sealed class OverlayForm : Form
         return (mb >= 100 ? mb.ToString("0", Fr) : mb.ToString("0.0", Fr)) + " Mb/s";
     }
 
-    const float HeaderH = 32, GaugeD = 66, GaugeBlock = 114, NetH = 22, InfoH = 20, TilesH = 42, StatusH = 22, AlertH = 30, BottomPad = 8;
+    const float HeaderH = 32, GaugeD = 66, GaugeBlock = 114, NetH = 22, InfoH = 20, TilesH = 42, StatusH = 22, AlertH = 30, BottomPad = 8, LowRowH = 49;
 
     public OverlayForm()
     {
@@ -102,8 +103,21 @@ public sealed class OverlayForm : Form
     {
         _s = s;
         _c = c;
-        ApplyAlpha();
         BuildContent();
+        Apply();
+    }
+
+    /// <summary>Version réduite, ouverte toute seule quand une batterie est faible.</summary>
+    public void UpdateLow(List<BatteryInfo> low, Settings c)
+    {
+        _low = low;
+        _c = c;
+        Apply();
+    }
+
+    void Apply()
+    {
+        ApplyAlpha();
         Relayout();
         Invalidate();
         if (Visible) SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x1 | 0x2 | 0x10); // reste au-dessus du jeu
@@ -163,6 +177,7 @@ public sealed class OverlayForm : Form
 
     float ContentHeight()
     {
+        if (_low != null) return HeaderH + LowRowH * _low.Count + AlertH + BottomPad;
         float h = HeaderH + (_main.Count > 0 ? GaugeBlock : 0);
         if (_info.Length > 0) h += InfoH;
         if (_tiles.Count > 0) h += TilesH + 6;
@@ -237,6 +252,43 @@ public sealed class OverlayForm : Form
         }
     }
 
+    /// <summary>Une ligne par appareil (dessin, nom, pourcentage, barre, temps restant), puis le bandeau.</summary>
+    static void PaintLow(Graphics g, List<BatteryInfo> low, float sc, float pad, float y, float right, bool charged)
+    {
+        using var fName = new Font("Segoe UI Semibold", 11.5f * sc, FontStyle.Regular, GraphicsUnit.Pixel);
+        using var fPct = new Font("Segoe UI Semibold", 15f * sc, FontStyle.Regular, GraphicsUnit.Pixel);
+        using var fSmall = new Font("Segoe UI", 10.5f * sc, FontStyle.Regular, GraphicsUnit.Pixel);
+        using var fBand = new Font("Segoe UI", 11.5f * sc, FontStyle.Regular, GraphicsUnit.Pixel);
+        using var bMut = new SolidBrush(Mut);
+        using var bTxt = new SolidBrush(Txt);
+        using var sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap, LineAlignment = StringAlignment.Center };
+        foreach (var b in low)
+        {
+            var col = b.Charging ? Cool : Hot;
+            DrawDevice(g, b.Kind, col, pad + 1 * sc, y + 10 * sc, sc * 1.8f);
+            float x = pad + 32 * sc, w = right - x;
+            var pct = b.Pct.ToString("0", Fr) + " %";
+            float pw = g.MeasureString(pct, fPct).Width;
+            using (var bc = new SolidBrush(col)) g.DrawString(pct, fPct, bc, right - pw + 2 * sc, y);
+            g.DrawString(b.Name, fName, bTxt, new RectangleF(x - 2 * sc, y + 2 * sc, w - pw, 18 * sc), sf);
+            var bar = new RectangleF(x, y + 21 * sc, w, 5 * sc);
+            FillRound(g, Tile, bar, 2.5f * sc);
+            FillRound(g, col, bar with { Width = Math.Max((float)(w * Math.Clamp(b.Pct, 0, 100) / 100), 5 * sc) }, 2.5f * sc);
+            var info = b.Charging ? "En charge" : b.HoursLeft is not double h ? "Sur batterie" : h < 1 ? "Moins d'une heure restante" : $"Environ {Math.Round(h)} h restantes";
+            g.DrawString(info, fSmall, bMut, x - 2 * sc, y + 28 * sc);
+            y += LowRowH * sc;
+        }
+
+        var weak = low.Where(b => !b.Charging).ToList();
+        var text = charged ? "⚡ En charge"
+            : weak.Any(b => b.Pct <= LowBattery.LastPct) ? "⚠ Presque vide : à brancher"
+            : weak.Count > 1 ? "⚠ Batteries faibles : à recharger" : "⚠ Batterie faible : à recharger";
+        var band = charged ? Cool : Hot;
+        var rect = new RectangleF(pad - 4 * sc, y + 3 * sc, right - pad + 8 * sc, 23 * sc);
+        using (var b = new SolidBrush(Color.FromArgb(40, band))) g.FillRectangle(b, rect);
+        using (var b = new SolidBrush(band)) g.DrawString(text, fBand, b, new RectangleF(rect.X + 6 * sc, rect.Y, rect.Width - 8 * sc, rect.Height), sf);
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
@@ -256,7 +308,8 @@ public sealed class OverlayForm : Form
 
         // Liseré gauche à la couleur de l'état
         var level = _s?.Status?.Level ?? "ok";
-        using (var b = new SolidBrush(level == "critical" ? Hot : level == "warning" ? Warn : Acc))
+        bool charged = _low != null && _low.All(b => b.Charging);
+        using (var b = new SolidBrush(charged ? Cool : _low != null || level == "critical" ? Hot : level == "warning" ? Warn : Acc))
             g.FillRectangle(b, 0, 0, 3 * sc, Height);
 
         float pad = 14 * sc, y = 10 * sc, right = Width - pad, inner = right - pad;
@@ -272,6 +325,8 @@ public sealed class OverlayForm : Form
         g.DrawString(clock, fTitle, bDim, right - csz.Width, y);
         y += 22 * sc;
         using (var p = new Pen(Line, 1)) g.DrawLine(p, pad, y - 4 * sc, right, y - 4 * sc);
+
+        if (_low != null) { PaintLow(g, _low, sc, pad, y, right, charged); return; }
 
         // CPU / GPU : roue de température, nom du composant, petite barre d'utilisation
         if (_main.Count > 0)

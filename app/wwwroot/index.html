@@ -551,6 +551,7 @@
               <option value="1">Petite</option><option value="1.4">Moyenne</option><option value="1.8">Grande</option><option value="2.2">Très grande</option>
             </select></div>
           <div class="field"><label for="ovOpacity">Opacité</label><span style="display:flex;gap:8px;align-items:center"><input type="range" id="ovOpacity" min="30" max="100" step="5" style="accent-color:var(--acc)"><b id="ovOpacityVal" class="num" style="width:52px;text-align:right;white-space:nowrap">—</b></span></div>
+          <div class="field"><label for="ovLow">Batterie faible<div class="sub2">S'ouvre toute seule, avec l'appareil à recharger. Le raccourci la ferme.</div></label><label class="switch"><input type="checkbox" id="ovLow"><span></span></label></div>
           <div class="field"><label>Aperçu</label><button class="btn ghost" id="ovToggle" style="padding:5px 10px;font-size:12px">Afficher / masquer</button></div>
         </div>
       </div>
@@ -959,6 +960,7 @@ function renderSettings(){
   if (document.activeElement !== $('coolerInput')) $('coolerInput').value = settings.coolerName || '';
   if (!capturing) $('hkLabel').textContent = settings.overlayHotkeyLabel || '—';
   $('ovCorner').value = settings.overlayCorner || 'top-right';
+  $('ovLow').checked = settings.lowBatteryPopup !== false;
   $('ovScale').value = String(settings.overlayScale ?? 1.4);
   $('ovOpacity').value = Math.round((settings.overlayOpacity ?? .85) * 100);
   $('ovOpacityVal').textContent = $('ovOpacity').value + ' %';
@@ -1055,6 +1057,7 @@ addEventListener('keydown', e => {
   saveNow({overlayHotkeyMods: mods, overlayHotkeyKey: k, overlayHotkeyLabel: label});
   renderSettings();
 }, true);
+$('ovLow').onchange = e => saveNow({lowBatteryPopup: e.target.checked});
 $('ovCorner').onchange = e => saveNow({overlayCorner: e.target.value});
 $('ovScale').onchange = e => saveNow({overlayScale: parseFloat(e.target.value)});
 $('ovOpacity').oninput = e => $('ovOpacityVal').textContent = e.target.value + ' %';
