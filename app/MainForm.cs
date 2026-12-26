@@ -443,7 +443,7 @@ public sealed class MainForm : Form
                 catch { continue; }
                 snap.Fps = _fps.Sample();
                 snap.FpsGame = _fps.Game;
-                snap.Batteries = _ghub.Current;
+                snap.Devices = _ghub.Current;
                 int gamePid = _fps.GamePid;
 #if DEBUG
                 // Test : --fake-game <pid> simule une partie sur ce programme

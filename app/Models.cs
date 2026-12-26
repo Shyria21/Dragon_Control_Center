@@ -14,7 +14,9 @@ public sealed class Snapshot
     public List<DiskInfo> Disks = new();
     public List<VolumeInfo> Volumes = new();
     public NetInfo? Net;
-    public List<BatteryInfo> Batteries = new(); // appareils Logitech sans fil (vide sans G HUB)
+    public List<BatteryInfo> Devices = new(); // appareils Logitech (vide sans G HUB)
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IEnumerable<BatteryInfo> Batteries => Devices.Where(d => d.HasBattery);
     public double? TotalPower;
     public double? Fps;                      // images/s du jeu au premier plan (admin requis)
     public string? FpsGame;                  // nom du programme mesuré
@@ -89,8 +91,10 @@ public sealed class BatteryInfo
 {
     public string Name = "";
     public string Kind = "other"; // mouse, keyboard, headset, other
+    public bool Usb;
+    public bool HasBattery = true;
     public double Pct;
-    public bool Charging;
+    public bool Charging, Full;   // sur le câble ; Full : chargé à fond
     public double? HoursLeft;
     public string Label() => Kind switch { "mouse" => "Souris", "keyboard" => "Clavier", "headset" => "Casque", _ => Name };
 }

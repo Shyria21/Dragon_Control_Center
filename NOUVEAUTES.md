@@ -1,3 +1,2 @@
-- Batterie de la souris et du casque Logitech en haut de la fenêtre (avec Logitech G HUB ouvert)
-- Nouvelle ligne « Batteries » dans la mini-fenêtre de jeu
-- Alerte quand une batterie passe sous 15 % (réglable dans Paramètres)
+- Nouvelle carte « Périphériques » sur la Vue d'ensemble : souris, clavier et casque Logitech avec leur batterie
+- « En charge » s'affiche quand un appareil est branché, puis « Chargé à fond »

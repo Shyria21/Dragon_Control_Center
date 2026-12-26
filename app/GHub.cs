@@ -5,12 +5,12 @@ using System.Text.Json;
 namespace Sentinel;
 
 /// <summary>
-/// Batteries des appareils Logitech sans fil, demandées à Logitech G HUB sur ce PC (rien ne sort du PC, rien n'est modifié).
+/// Appareils Logitech et leur batterie, demandés à Logitech G HUB sur ce PC (rien ne sort du PC, rien n'est modifié).
 /// Cet accès n'est pas documenté par Logitech : si G HUB est absent, fermé ou change, la liste est simplement vide.
 /// </summary>
 public sealed class GHub : IDisposable
 {
-    static readonly TimeSpan Every = TimeSpan.FromSeconds(30), Limit = TimeSpan.FromSeconds(10);
+    static readonly TimeSpan Every = TimeSpan.FromSeconds(10), Limit = TimeSpan.FromSeconds(10);
     const int MaxMessage = 4 * 1024 * 1024;
 
     readonly CancellationTokenSource _cts = new();
@@ -66,27 +66,30 @@ public sealed class GHub : IDisposable
             foreach (var d in list.RootElement.GetProperty("payload").GetProperty("deviceInfos").EnumerateArray())
             {
                 if (Text(d, "state") is { } state && state != "ACTIVE") continue; // éteint ou débranché
-                if (!d.TryGetProperty("capabilities", out var cap) || cap.ValueKind != JsonValueKind.Object
-                    || !cap.TryGetProperty("hasBatteryStatus", out var has) || has.ValueKind != JsonValueKind.True) continue;
                 if (Text(d, "id") is not { Length: > 0 } id) continue;
-
-                using var reply = await GetAsync(ws, $"/battery/{id}/state", ct);
-                if (!reply.RootElement.TryGetProperty("payload", out var b) || b.ValueKind != JsonValueKind.Object) continue;
-                if (Number(b, "percentage") is not double pct || pct is <= 0 or > 100) continue; // 0 % : appareil pas encore lu
 
                 var name = Text(d, "displayName") ?? Text(d, "extendedDisplayName") ?? "Logitech";
                 if (name.Length > 40) name = name[..40];
                 int same = found.Count(x => x.Name == name || x.Name.StartsWith(name + " ("));
                 if (same > 0) name += $" ({same + 1})";
-                bool charging = b.TryGetProperty("charging", out var ch) && ch.ValueKind == JsonValueKind.True;
-                found.Add(new BatteryInfo
+                var info = new BatteryInfo
                 {
                     Name = name,
                     Kind = Text(d, "deviceType") switch { "MOUSE" => "mouse", "KEYBOARD" => "keyboard", "HEADSET" => "headset", _ => "other" },
-                    Pct = pct,
-                    Charging = charging,
-                    HoursLeft = !charging && Number(b, "mileage") is double h && h is > 0 and < 10000 ? h : null,
-                });
+                    Usb = Text(d, "connectionType") == "USB",
+                    HasBattery = d.TryGetProperty("capabilities", out var cap) && Yes(cap, "hasBatteryStatus"),
+                };
+                if (info.HasBattery)
+                {
+                    using var reply = await GetAsync(ws, $"/battery/{id}/state", ct);
+                    if (!reply.RootElement.TryGetProperty("payload", out var b) || b.ValueKind != JsonValueKind.Object) continue;
+                    if (Number(b, "percentage") is not double pct || pct is <= 0 or > 100) continue; // 0 % : appareil pas encore lu
+                    info.Pct = pct;
+                    info.Full = Yes(b, "fullyCharged");
+                    info.Charging = info.Full || Yes(b, "charging");
+                    if (!info.Charging && Number(b, "mileage") is double h && h is > 0 and < 10000) info.HoursLeft = h;
+                }
+                found.Add(info);
             }
         }
         try { await ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, ct); } catch { }
@@ -116,6 +119,9 @@ public sealed class GHub : IDisposable
             doc.Dispose();
         }
     }
+
+    static bool Yes(JsonElement e, string name)
+        => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
 
     static string? Text(JsonElement e, string name)
         => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

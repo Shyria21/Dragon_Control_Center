@@ -73,7 +73,15 @@
   .pills{display:flex;gap:8px;flex-wrap:wrap}
   .pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px}
   .pill b{color:var(--txt);font-weight:600}
-  .bats{display:contents}.pill svg{width:15px;height:15px;flex:none}.pill .bolt{width:11px;height:11px;margin-right:-4px}
+  .devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .dev{background:var(--panel2);border-radius:11px;padding:13px 15px;display:flex;gap:14px;align-items:center;min-width:0}
+  .dev .ic{width:46px;height:46px;flex:none;border-radius:11px;background:var(--bg);color:var(--acc);display:flex;align-items:center;justify-content:center}.dev .ic svg{width:27px;height:27px}
+  .dev .in{flex:1;min-width:0}.dev .l{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .dev .l b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dev .l strong{font-size:22px;font-weight:600;line-height:1.25;white-space:nowrap}
+  .dev .l em{font-style:normal;font-size:13px;color:var(--mut);margin-left:2px}.dev small{display:block;color:var(--mut);font-size:12px;margin-top:6px}
+  .dev .t{height:7px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:4px}.dev .t div{height:100%;border-radius:99px;position:relative;overflow:hidden}
+  .dev.chg .ic,.dev.chg small{color:var(--cool)}.dev.chg small{font-weight:600}.dev .bolt{width:12px;height:12px;vertical-align:-1.5px;margin-right:4px}
+  .dev.chg:not(.full) .t div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:charge 1.8s linear infinite}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
 
   .banner{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--warn) 8%,transparent);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:12px;padding:12px 16px;font-size:13px}
@@ -153,6 +161,7 @@
   #liveChart{height:44px}
 
   .fan{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;animation:spin 1s linear infinite}
+  @keyframes charge{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
   @keyframes spin{to{transform:rotate(360deg)}}
 
   canvas{width:100%;height:190px;display:block}
@@ -326,7 +335,6 @@
         <p id="subtitle">Mise à jour toutes les secondes</p>
       </div>
       <div class="pills">
-        <div class="bats" id="bats"></div>
         <div class="pill"><span class="dot" id="stateDot"></span>État <b id="state">—</b></div>
         <div class="pill" id="fpsPillBox" title="Images par seconde du jeu en cours">FPS <b class="num" id="fpsPill" style="color:var(--acc)">—</b><span id="fpsGame" style="color:var(--mut)"></span></div>
         <div class="pill">CPU + GPU <b class="num" id="pwrTotal">—</b></div>
@@ -342,6 +350,7 @@
     <section data-page="overview">
       <div class="card c12 livegame" id="liveGame" hidden title="Ouvrir le rapport de la partie"></div>
       <div class="kpis" id="kpis"></div>
+      <div class="card" id="devCard" hidden><h2>Périphériques <span>Logitech G HUB</span></h2><div class="devs" id="devs"></div></div>
       <div class="grid ov">
 
       <div class="card c4 k-cpu">
@@ -665,22 +674,26 @@ const bar = (label, val, pct, color) => `<div class="top"><span>${label}</span><
   <div class="t"><div style="width:${clamp(pct ?? 0, 0, 100)}%;background:${color || 'linear-gradient(90deg,var(--acc),var(--acc2))'}"></div></div>`;
 const fanIcon = rpm => `<svg class="fan" viewBox="0 0 24 24" style="${rpm ? `animation-duration:${Math.max(.15, 600/rpm)}s` : 'animation:none;opacity:.35'}"><path fill="var(--cool)" d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm.5-9C17 2 17 7.5 13 10l-1 .2V2.4l.5-.4ZM22 12.5c0 4.5-5.5 4.5-8 .5l-.2-1h7.8l.4.5ZM11.5 22C7 22 7 16.5 11 14l1-.2v7.8l-.5.4ZM2 11.5C2 7 7.5 7 10 11l.2 1H2.4l-.4-.5Z"/></svg>`;
 
-/* Batteries Logitech, en haut de toutes les pages */
+/* Appareils Logitech et leur batterie */
 const DEV = {
   mouse: ['Souris', '<rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 6v4"/>'],
   keyboard: ['Clavier', '<rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>'],
   headset: ['Casque', '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/>'],
   other: ['Appareil', '<rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 11v2"/>'],
 };
-let batHtml = '';
-function renderBatteries(list, warn){
-  const html = (list || []).map(b => {
-    const [kind, icon] = DEV[b.kind] || DEV.other, h = b.hoursLeft;
-    const col = b.charging ? 'var(--cool)' : b.pct < warn ? 'var(--hot)' : b.pct < 30 ? 'var(--warn)' : 'var(--ok)';
-    const left = b.charging ? 'en charge' : h == null ? '' : h < 1 ? "moins d'une heure restante" : `environ ${Math.round(h)} h restantes`;
-    return `<div class="pill" title="${esc(`${kind} ${b.name}${left ? ' : ' + left : ''}`)}" style="color:${col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>${
-      b.charging ? '<svg class="bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>' : ''}<b class="num">${Math.round(b.pct)} %</b></div>`; }).join('');
-  if (html !== batHtml) $('bats').innerHTML = batHtml = html; // l'infobulle ne disparaît pas chaque seconde
+let devHtml = null;
+function renderDevices(list, warn){
+  const bolt = '<svg class="bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
+  const html = (list || []).map(d => {
+    const [kind, icon] = DEV[d.kind] || DEV.other, h = d.hoursLeft;
+    const col = d.charging ? 'var(--cool)' : d.pct < warn ? 'var(--hot)' : d.pct < 30 ? 'var(--warn)' : 'var(--ok)';
+    const info = !d.hasBattery ? (d.usb ? 'Branché en USB, pas de batterie' : 'Pas de batterie')
+      : d.full ? bolt + 'Chargé à fond' : d.charging ? bolt + 'En charge'
+      : h == null ? 'Sur batterie' : h < 1 ? "Moins d'une heure restante" : `Environ ${Math.round(h)} h restantes`;
+    return `<div class="dev${d.charging ? ' chg' : ''}${d.full ? ' full' : ''}"><div class="ic" title="${kind}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></div><div class="in"><div class="l"><b title="${esc(d.name)}">${esc(d.name)}</b>${
+      d.hasBattery ? `<strong class="num" style="color:${col}">${Math.round(d.pct)}<em>%</em></strong></div><div class="t"><div style="width:${clamp(d.pct, 0, 100)}%;background:${col}"></div>` : '<span class="tag">Connecté</span>'}</div><small>${info}</small></div></div>`; }).join('');
+  if (html === devHtml) return; // l'animation de charge ne repart pas de zéro chaque seconde
+  $('devs').innerHTML = devHtml = html; $('devCard').hidden = !html;
 }
 
 /* ---------- Designs ---------- */
@@ -753,7 +766,7 @@ function render(s){
   $('pwrTotal').textContent = s.totalPower == null ? '—' : Math.round(s.totalPower) + ' W';
   $('fpsPill').textContent = s.fps == null ? '—' : Math.round(s.fps);
   $('fpsGame').textContent = s.fps != null && s.fpsGame ? ' · ' + s.fpsGame : '';
-  renderBatteries(s.batteries, st.batteryWarn ?? 15);
+  renderDevices(s.devices, st.batteryWarn ?? 15);
   $('clock').textContent = new Date(s.ts).toLocaleTimeString('fr-FR');
   const up = s.uptimeSec, d = Math.floor(up/86400), h = Math.floor(up/3600)%24, m = Math.floor(up/60)%60;
   $('uptime').textContent = (d ? d+' j ' : '') + `${h} h ${String(m).padStart(2,'0')}`;
@@ -1291,7 +1304,7 @@ function startDemo(){
         cores:Array.from({length:12},(_,i)=>({n:`${(i>>1)+1}.${(i&1)+1}`, v:clamp(cpuL+r(-25,25),0,100)}))},
       gpu:{name:'NVIDIA GeForce RTX 3060', temp:gpuT, hotspot:gpuT+13, load:gpuL, clock:gpuL>5?1905:210, power:15+gpuL*1.5, vramUsed:1500+gpuL*60, vramTotal:12288,
         fans:[{n:'GPU Fan 1', rpm:gpuT>50?Math.round(gpuT*22):0, pct:gpuT>50?32:0},{n:'GPU Fan 2', rpm:gpuT>50?Math.round(gpuT*22-9):0, pct:gpuT>50?32:0}]},
-      batteries:[{name:'G502 X PLUS', kind:'mouse', pct:59, hoursLeft:23}, {name:'PRO X WIRELESS', kind:'headset', pct:41, hoursLeft:10}],
+      devices:[{name:'G502 X PLUS', kind:'mouse', hasBattery:true, pct:59, hoursLeft:23}, {name:'G815', kind:'keyboard', usb:true}, {name:'PRO X WIRELESS', kind:'headset', hasBattery:true, pct:41, charging:true}],
       ram:{used:23.8, available:8.1, total:31.9, load:74.7, temp:null},
       board:{name:'MSI MPG Z490 GAMING PLUS', vrm:44+cpuL*.3, temps:[{n:'CPU',v:cpuT-3},{n:'System',v:33},{n:'VRM MOS',v:44+cpuL*.3},{n:'PCH',v:48}],
         fans:[{n:'CPU Fan',rpm:Math.round(700+cpuT*9)},{n:'Pump Fan',rpm:2650},{n:'System Fan #1',rpm:820},{n:'System Fan #2',rpm:815}],

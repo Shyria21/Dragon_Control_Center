@@ -141,7 +141,7 @@ public sealed class OverlayForm : Form
         _tiles = tiles;
         _net = s?.Net is { Connected: true } nt && (nt.Down != null || nt.Up != null)
             ? $"↓ {Mbps(nt.Down)}   ↑ {Mbps(nt.Up)}" : "";
-        _bat = (s?.Batteries ?? new()).Take(3).ToList(); // au-delà, la ligne déborderait
+        _bat = (s?.Batteries.Take(3).ToList()) ?? new(); // au-delà, la ligne déborderait
         // Une batterie faible passe après les vrais problèmes du PC
         _alert = s?.Status?.Active.Where(a => a.Level is "critical" or "warning").OrderBy(a => a.Key.StartsWith("battery.")).FirstOrDefault();
         _alertTitle = _alert?.Title ?? "";
